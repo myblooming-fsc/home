@@ -1,0 +1,4068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>myBLOOMING · Nền tảng bán vé độc quyền</title>
+    <link id="faviconLink" rel="icon" href="" />
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js">
+    </script>
+    <script src="https://unpkg.com/html5-qrcode">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+    </script>
+    <style>
+        /* ===== RESET & ROOT ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #f0e0b0;
+            --gold-dark: #a68a3c;
+            --gold-glow: rgba(201, 168, 76, 0.3);
+            --deep: #080e1a;
+            --deep-light: #121f38;
+            --purple: #7c3aed;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+            --emerald: #10b981;
+            --rose: #f43f5e;
+            --amber: #f59e0b;
+            --indigo: #4f46e5;
+            --slate: #64748b;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --shadow-gold: 0 8px 32px rgba(201, 168, 76, 0.15);
+        }
+        body {
+            background: var(--deep);
+            overflow: hidden;
+            height: 100vh;
+            color: #fff;
+            font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold-glow);
+            border-radius: 10px;
+        }
+
+        /* ===== INTRO ===== */
+        #introPage {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 30% 20%, #1a2d4a 0%, #0b1628 50%, #1a0f2a 100%);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+            overflow: hidden;
+        }
+        #introPage.hidden {
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
+        }
+        .intro-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .intro-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            animation: orbFloat 20s ease-in-out infinite alternate;
+        }
+        .intro-bg .orb:nth-child(1) {
+            width: 600px;
+            height: 600px;
+            top: -250px;
+            right: -150px;
+            background: rgba(201, 168, 76, 0.12);
+            animation-duration: 24s;
+        }
+        .intro-bg .orb:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            bottom: -200px;
+            left: -120px;
+            background: rgba(124, 58, 237, 0.10);
+            animation-duration: 28s;
+            animation-delay: -6s;
+        }
+        .intro-bg .orb:nth-child(3) {
+            width: 350px;
+            height: 350px;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(236, 72, 153, 0.06);
+            animation-duration: 22s;
+            animation-delay: -12s;
+        }
+        .intro-bg .orb:nth-child(4) {
+            width: 200px;
+            height: 200px;
+            bottom: 10%;
+            right: 10%;
+            background: rgba(6, 182, 212, 0.06);
+            animation-duration: 18s;
+            animation-delay: -4s;
+        }
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                transform: translate(40px, -50px) scale(1.1);
+            }
+        }
+
+        .intro-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 1000px;
+            padding: 20px;
+            animation: fadeUp 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .intro-content .big-icon {
+            font-size: 5.4rem;
+            background: linear-gradient(135deg, #f6e6b0, var(--gold), #b8942e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            animation: iconFloat 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 50px rgba(201, 168, 76, 0.15));
+        }
+        @keyframes iconFloat {
+            0%,
+            100% {
+                transform: translateY(0) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-18px) rotate(2deg);
+            }
+        }
+        .intro-content h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            background: linear-gradient(to right, #f6e6b0, var(--gold), #b8942e, var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.05;
+            margin-bottom: 4px;
+            text-shadow: 0 0 80px rgba(201, 168, 76, 0.08);
+        }
+        .intro-content .sub {
+            font-size: 1.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 10px;
+            font-weight: 300;
+            margin-bottom: 16px;
+        }
+        .intro-content .tagline {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.55);
+            max-width: 640px;
+            margin: 0 auto 28px;
+            line-height: 1.9;
+            font-weight: 300;
+        }
+        .intro-content .tagline strong {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+        .intro-grid .item {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 18px 12px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .intro-grid .item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .intro-grid .item:hover::after {
+            opacity: 1;
+        }
+        .intro-grid .item:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201, 168, 76, 0.2);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        .intro-grid .item i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        .intro-grid .item .label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        .intro-grid .item .value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 2px;
+            position: relative;
+            z-index: 1;
+        }
+        .intro-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .intro-actions .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 16px 48px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--shadow-gold);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.3px;
+        }
+        .intro-actions .btn-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 16px 56px rgba(201, 168, 76, 0.35);
+        }
+        .intro-actions .btn-secondary {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            font-weight: 600;
+            padding: 16px 40px;
+            border-radius: 60px;
+            border: 1px solid var(--glass-border);
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .intro-actions .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        @media (max-width:768px) {
+            .intro-content h1 {
+                font-size: 2.8rem;
+            }
+            .intro-content .sub {
+                font-size: 1rem;
+                letter-spacing: 5px;
+            }
+            .intro-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .intro-grid .item {
+                padding: 12px 8px;
+            }
+            .intro-grid .item i {
+                font-size: 1.5rem;
+            }
+            .intro-actions .btn-primary,
+            .intro-actions .btn-secondary {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .intro-content .big-icon {
+                font-size: 3.6rem;
+            }
+        }
+
+        /* ===== SIDEBAR ===== */
+        #sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 290px;
+            z-index: 50;
+            background: rgba(8, 14, 26, 0.97);
+            backdrop-filter: blur(24px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 6px 0 48px rgba(0, 0, 0, 0.6);
+            transform: translateX(-100%);
+            padding: 0;
+            border-right: 1px solid var(--glass-border);
+        }
+        #sidebar.open {
+            transform: translateX(0);
+        }
+        .sidebar-inner {
+            padding: 20px 16px 100px;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 18px;
+        }
+        .sidebar-brand .icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0b1628;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(201, 168, 76, 0.15);
+        }
+        .sidebar-brand h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand h2 span {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-brand .close-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .sidebar-brand .close-btn:hover {
+            color: #fff;
+        }
+        .sidebar-guest {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 20px 14px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .sidebar-guest p {
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+        .sidebar-guest .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 40px;
+            border: none;
+            width: 100%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sidebar-guest .btn-gold:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 24px rgba(201, 168, 76, 0.2);
+        }
+        .sidebar-user {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 18px 14px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 18px;
+            display: none;
+        }
+        .sidebar-user.show {
+            display: block;
+        }
+        .sidebar-user .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0b1628;
+            margin: 0 auto 8px;
+            box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+        }
+        .sidebar-user .name {
+            text-align: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+        }
+        .sidebar-user .email {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.75rem;
+        }
+        .sidebar-user .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .sidebar-user .stats .stat {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+        .sidebar-user .stats .stat .num {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-user .stats .stat .lbl {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.15);
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-nav .nav-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.08);
+            padding: 16px 4px 6px;
+            font-weight: 600;
+        }
+        .sidebar-nav .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-nav .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+        }
+        .sidebar-nav .nav-item.active {
+            background: rgba(201, 168, 76, 0.06);
+            color: var(--gold);
+            border-left-color: var(--gold);
+        }
+        .sidebar-nav .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .sidebar-nav .nav-item .badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 1px 10px;
+            border-radius: 20px;
+        }
+        .sidebar-nav .nav-item.hidden-nav {
+            display: none;
+        }
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 14px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.05);
+            font-size: 0.65rem;
+            background: rgba(8, 14, 26, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        #sidebarOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            display: none;
+            transition: opacity 0.3s ease;
+        }
+        #sidebarOverlay.show {
+            display: block;
+        }
+
+        /* ===== MAIN ===== */
+        #mainContent {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            background: var(--deep);
+            display: none;
+            flex-direction: column;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(8, 14, 26, 0.88);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 6;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 60px;
+        }
+        .topbar .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar .left .menu-btn {
+            background: var(--glass);
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .topbar .left .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        .topbar .left .brand {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+        .topbar .left .brand span {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .topbar .event-info {
+            display: flex;
+            gap: 18px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .topbar .event-info i {
+            color: var(--gold);
+            margin-right: 5px;
+            opacity: 0.5;
+        }
+        .topbar .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .topbar .user-area .avatar-sm {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .topbar .user-area .uname {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .topbar .user-area .logout-btn {
+            color: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: color 0.25s;
+            font-size: 0.95rem;
+            background: none;
+            border: none;
+            padding: 4px 8px;
+        }
+        .topbar .user-area .logout-btn:hover {
+            color: var(--rose);
+        }
+        .topbar .auth-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .topbar .auth-btns button {
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .topbar .auth-btns .login-btn {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+        }
+        .topbar .auth-btns .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(201, 168, 76, 0.2);
+        }
+        .topbar .auth-btns .register-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .topbar .auth-btns .register-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        @media (max-width:768px) {
+            .topbar .event-info {
+                display: none;
+            }
+            .topbar .left .brand {
+                font-size: 0.95rem;
+            }
+            .topbar .user-area .uname {
+                display: none;
+            }
+            .topbar .auth-btns button {
+                padding: 4px 12px;
+                font-size: 0.65rem;
+            }
+        }
+        @media (min-width:769px) {
+            .topbar .user-area .uname {
+                display: inline;
+            }
+        }
+
+        #pageContainer {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            position: relative;
+            background: var(--deep);
+        }
+        #pageContainer::-webkit-scrollbar {
+            width: 5px;
+        }
+        #pageContainer::-webkit-scrollbar-thumb {
+            background: rgba(201, 168, 76, 0.12);
+            border-radius: 10px;
+        }
+        .page-wrap {
+            padding: 24px 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100%;
+        }
+        @media (max-width:768px) {
+            .page-wrap {
+                padding: 14px 16px;
+            }
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeSlide 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== TOAST ===== */
+        #toast {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            padding: 16px 32px;
+            border-radius: 16px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 200;
+            box-shadow: 0 16px 56px rgba(0, 0, 0, 0.6);
+            transform: translateY(120%);
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            max-width: 460px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: none;
+        }
+        #toast.show {
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        #toast.success {
+            background: rgba(16, 185, 129, 0.92);
+        }
+        #toast.error {
+            background: rgba(239, 68, 68, 0.92);
+        }
+        #toast.warning {
+            background: rgba(251, 191, 36, 0.92);
+            color: #0b1628;
+        }
+        #toast.info {
+            background: rgba(59, 130, 246, 0.92);
+        }
+        #toast i {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: rgba(18, 31, 56, 0.97);
+            backdrop-filter: blur(24px);
+            border-radius: 28px;
+            padding: 34px 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 95vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+        .modal-overlay.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .modal-box .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            transition: color 0.25s;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .modal-box .close-btn:hover {
+            color: var(--rose);
+        }
+        .modal-box h2 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .modal-box .sub {
+            color: rgba(255, 255, 255, 0.25);
+            text-align: center;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .modal-box .input-field {
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #fff;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .modal-box .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.04);
+        }
+        .modal-box .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.12);
+        }
+        .modal-box .input-field:read-only {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .modal-box label {
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .modal-box .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+        }
+        .modal-box .auth-tabs button {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.15);
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .modal-box .auth-tabs button.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+        .modal-box .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0;
+        }
+        .modal-box .divider::before,
+        .modal-box .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+        .modal-box .divider span {
+            color: rgba(255, 255, 255, 0.06);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== QR SCANNER ===== */
+        #qr-reader {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #000;
+        }
+        #qr-reader video {
+            border-radius: 18px;
+        }
+        .qr-status {
+            text-align: center;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+
+        /* ===== BOOKING ===== */
+        .booking-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px 34px;
+            max-width: 580px;
+            margin: 0 auto;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+        }
+        .booking-card h2 {
+            text-align: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.7rem;
+            margin-bottom: 22px;
+        }
+        .booking-card .input-field {
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #fff;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .booking-card .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.04);
+        }
+        .booking-card .input-field:read-only {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .booking-card .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.12);
+        }
+        .booking-card label {
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .booking-card .qty-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .booking-card .qty-ctrl button {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .booking-card .qty-ctrl button:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        .booking-card .qty-ctrl input {
+            width: 64px;
+            text-align: center;
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 10px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .booking-card .qty-ctrl input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+
+        .bank-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--glass-border);
+        }
+        .bank-box h4 {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bank-box .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .bank-box .info-row p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            margin: 2px 0;
+        }
+        .bank-box .info-row p strong {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .bank-box .info-row .highlight {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .qr-vietqr-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px 0 14px;
+        }
+        .qr-vietqr-wrapper img {
+            max-width: 260px;
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            border: 2px solid rgba(201, 168, 76, 0.15);
+            padding: 6px;
+            background: #fff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        .qr-vietqr-wrapper img:hover {
+            transform: scale(1.02);
+        }
+        .qr-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .qr-actions button {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.4);
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .qr-actions button:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+
+        .transfer-content-wrapper {
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), rgba(201, 168, 76, 0.02));
+            border: 1px solid rgba(201, 168, 76, 0.12);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .transfer-content-wrapper:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 24px rgba(201, 168, 76, 0.04);
+        }
+        .transfer-content-wrapper .label {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .transfer-content-wrapper .content {
+            font-weight: 700;
+            color: var(--gold-light);
+            font-size: 1rem;
+            word-break: break-all;
+            flex: 1;
+            min-width: 100px;
+            padding: 4px 0;
+        }
+        .transfer-content-wrapper .copy-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.3);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .transfer-content-wrapper .copy-btn:hover {
+            background: rgba(201, 168, 76, 0.08);
+            color: var(--gold);
+            border-color: rgba(201, 168, 76, 0.15);
+        }
+        .transfer-content-wrapper .copy-btn.copied {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .payment-note {
+            background: rgba(251, 191, 36, 0.04);
+            border: 1px solid rgba(251, 191, 36, 0.06);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .payment-note i {
+            color: #fbbf24;
+            font-size: 1.1rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .payment-note strong {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .total-box {
+            background: rgba(201, 168, 76, 0.04);
+            border: 1px solid rgba(201, 168, 76, 0.06);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-box .label {
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 500;
+        }
+        .total-box .amount {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--shadow-gold);
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
+        }
+        .btn-gold:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(201, 168, 76, 0.2);
+            color: var(--gold);
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-outline:hover {
+            background: rgba(201, 168, 76, 0.04);
+            border-color: var(--gold);
+        }
+        .msg-box {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .msg-box.show {
+            display: block;
+        }
+        .msg-box.success {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        .msg-box.error {
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+        .msg-box.warning {
+            background: rgba(251, 191, 36, 0.06);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.08);
+        }
+        .booking-closed {
+            background: rgba(239, 68, 68, 0.04);
+            border: 1px solid rgba(239, 68, 68, 0.08);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .booking-closed.show {
+            display: block;
+        }
+        .booking-closed i {
+            font-size: 2.4rem;
+            color: #f87171;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .booking-closed h4 {
+            color: #f87171;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .booking-closed p {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.85rem;
+        }
+
+        /* ===== TICKETS ===== */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 20px;
+        }
+        .ticket-card {
+            background: var(--glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px 18px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), transparent 60%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .ticket-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(201, 168, 76, 0.1);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+        }
+        .ticket-card .status {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .ticket-card .status.pending {
+            background: rgba(251, 191, 36, 0.08);
+            color: #fbbf24;
+        }
+        .ticket-card .status.paid {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+        }
+        .ticket-card .status.completed {
+            background: rgba(96, 165, 250, 0.08);
+            color: #60a5fa;
+        }
+        .ticket-card .qr-area {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 10px;
+            border-radius: 16px;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border: 1px solid var(--glass-border);
+        }
+        .ticket-card .qr-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #fff;
+            padding: 4px;
+        }
+        .ticket-card .qr-area .placeholder {
+            color: rgba(255, 255, 255, 0.06);
+            font-size: 2.2rem;
+        }
+        .ticket-card .code {
+            text-align: center;
+            font-family: 'Inter', monospace;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.2);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .ticket-card .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 14px;
+            font-size: 0.8rem;
+        }
+        .ticket-card .info-grid .lbl {
+            color: rgba(255, 255, 255, 0.12);
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .ticket-card .info-grid .val {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+        .ticket-card .actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 14px;
+        }
+        .ticket-card .actions button {
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .ticket-card .actions .edit-btn {
+            background: var(--glass);
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .ticket-card .actions .edit-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        .ticket-card .actions .transfer-btn {
+            background: rgba(201, 168, 76, 0.06);
+            color: var(--gold);
+        }
+        .ticket-card .actions .transfer-btn:hover {
+            background: rgba(201, 168, 76, 0.12);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .stats-row.show {
+            display: grid;
+        }
+        .stats-row .stat-box {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+        .stats-row .stat-box .num {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+        .stats-row .stat-box .num.gold {
+            color: var(--gold);
+        }
+        .stats-row .stat-box .num.green {
+            color: #34d399;
+        }
+        .stats-row .stat-box .num.amber {
+            color: #fbbf24;
+        }
+        .stats-row .stat-box .num.blue {
+            color: #60a5fa;
+        }
+        .stats-row .stat-box .lbl {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.1);
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        /* ===== INTRO TAB ===== */
+        .intro-tab-card {
+            background: linear-gradient(145deg, rgba(8, 14, 26, 0.85), rgba(18, 31, 56, 0.85));
+            border-radius: 28px;
+            padding: 32px 36px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+        }
+        .intro-tab-card .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+        }
+        .intro-tab-card .bg-glow:nth-child(1) {
+            width: 450px;
+            height: 450px;
+            top: -180px;
+            right: -120px;
+            background: rgba(201, 168, 76, 0.04);
+        }
+        .intro-tab-card .bg-glow:nth-child(2) {
+            width: 350px;
+            height: 350px;
+            bottom: -120px;
+            left: -80px;
+            background: rgba(124, 58, 237, 0.03);
+        }
+        .intro-tab-card>* {
+            position: relative;
+            z-index: 1;
+        }
+        .intro-tab-card .big-icon {
+            font-size: 3.6rem;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        .intro-tab-card h2 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .intro-tab-card .sub {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            font-weight: 300;
+            margin-bottom: 12px;
+        }
+        .intro-tab-card .desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95rem;
+            line-height: 1.9;
+            max-width: 620px;
+        }
+        .intro-tab-card .desc strong {
+            color: var(--gold-light);
+        }
+        .intro-tab-card .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .intro-tab-card .tags span {
+            background: rgba(201, 168, 76, 0.04);
+            border: 1px solid rgba(201, 168, 76, 0.06);
+            color: rgba(255, 255, 255, 0.4);
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .intro-tab-card .tags span i {
+            color: var(--gold);
+            margin-right: 4px;
+        }
+        .intro-tab-card .info-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            min-width: 160px;
+        }
+        .intro-tab-card .info-mini .box {
+            background: var(--glass);
+            border-radius: 14px;
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+        .intro-tab-card .info-mini .box:hover {
+            transform: scale(1.02);
+        }
+        .intro-tab-card .info-mini .box i {
+            font-size: 1.4rem;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .intro-tab-card .info-mini .box .lbl {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.12);
+            letter-spacing: 0.06em;
+        }
+        .intro-tab-card .info-mini .box .val {
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.85rem;
+        }
+
+        /* Nút chức năng nổi ở tab Giới thiệu */
+        .intro-action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--glass-border);
+        }
+        .intro-action-grid .action-btn {
+            background: var(--glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 18px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            display: block;
+        }
+        .intro-action-grid .action-btn:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            background: rgba(201, 168, 76, 0.04);
+            color: #fff;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+        .intro-action-grid .action-btn i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .intro-action-grid .action-btn .lbl {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .intro-action-grid .action-btn .subl {
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.12);
+            margin-top: 2px;
+        }
+        @media (max-width:768px) {
+            .intro-action-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .intro-action-grid .action-btn {
+                padding: 14px 8px;
+            }
+            .intro-action-grid .action-btn i {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* ===== PROFILE ===== */
+        .profile-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px 34px;
+            max-width: 580px;
+            margin: 0 auto;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+        }
+        .profile-card .avatar-lg {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: #0b1628;
+            margin: 0 auto 10px;
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.08);
+        }
+        .profile-card .pname {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .profile-card .pemail {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+        }
+        .profile-card .input-field {
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .profile-card .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .profile-card .input-field:read-only {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .profile-card .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.12);
+        }
+        .profile-card label {
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* ===== EXPERIENCE ===== */
+        .exp-embed {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 18px;
+            border: 1px solid var(--glass-border);
+            min-height: 460px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .exp-embed iframe {
+            width: 100%;
+            height: 520px;
+            border: none;
+            border-radius: 14px;
+        }
+        @media (max-width:768px) {
+            .exp-embed iframe {
+                height: 400px;
+            }
+        }
+
+        /* ===== FANPAGE ===== */
+        .fanpage-embed {
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            margin-top: 20px;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .fanpage-embed iframe {
+            width: 100%;
+            height: 300px;
+            border: none;
+            border-radius: 12px;
+        }
+        @media (max-width:768px) {
+            .fanpage-embed iframe {
+                height: 250px;
+            }
+            .fanpage-embed {
+                max-width: 100%;
+            }
+        }
+
+        /* ===== PDF ===== */
+        #pdfTemplate {
+            display: none;
+            background: #fff;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin: 0;
+            width: 210mm;
+            min-height: 297mm;
+            box-sizing: border-box;
+            position: relative;
+        }
+        #pdfTemplate .pdf-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0b1628 0%, #1a2d4a 40%, #2d1b3d 70%, #0b1628 100%);
+            overflow: hidden;
+        }
+        #pdfTemplate .pdf-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+        #pdfTemplate .pdf-bg .orb:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            top: -200px;
+            right: -100px;
+            background: rgba(201, 168, 76, 0.08);
+        }
+        #pdfTemplate .pdf-bg .orb:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            bottom: -150px;
+            left: -100px;
+            background: rgba(124, 58, 237, 0.06);
+        }
+        #pdfTemplate .pdf-bg .orb:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(236, 72, 153, 0.04);
+        }
+        #pdfTemplate .pdf-content {
+            position: relative;
+            z-index: 1;
+            padding: 24px 28px;
+        }
+        #pdfTemplate .pdf-header {
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 3px solid var(--gold);
+            margin-bottom: 16px;
+        }
+        #pdfTemplate .pdf-header h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: #c9a84c;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        #pdfTemplate .pdf-header p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 4px;
+            margin: 2px 0 0;
+        }
+        #pdfTemplate .pdf-event {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        #pdfTemplate .pdf-event h3 {
+            font-size: 0.85rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        #pdfTemplate .pdf-event p {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.3);
+            margin: 1px 0;
+        }
+        #pdfTemplate .pdf-event p i {
+            color: var(--gold);
+        }
+        #pdfTemplate .pdf-ticket {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
+        }
+        #pdfTemplate .pdf-ticket .row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        #pdfTemplate .pdf-ticket .row .info {
+            flex: 1;
+            min-width: 140px;
+        }
+        #pdfTemplate .pdf-ticket .row .info h4 {
+            color: var(--gold);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        #pdfTemplate .pdf-ticket .row .info p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.7rem;
+            margin: 1px 0;
+        }
+        #pdfTemplate .pdf-ticket .row .info p strong {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        #pdfTemplate .pdf-ticket .row .qr {
+            flex-shrink: 0;
+            text-align: center;
+        }
+        #pdfTemplate .pdf-ticket .row .qr img {
+            width: 110px;
+            height: 110px;
+            border-radius: 10px;
+            border: 2px solid rgba(201, 168, 76, 0.15);
+            padding: 4px;
+            background: #fff;
+            display: block;
+        }
+        #pdfTemplate .pdf-ticket .row .qr .qr-label {
+            font-size: 0.5rem;
+            color: rgba(255, 255, 255, 0.1);
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+        #pdfTemplate .pdf-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .no-tickets {
+            text-align: center;
+            padding: 48px 20px;
+            background: var(--glass);
+            border-radius: 24px;
+            border: 1px dashed var(--glass-border);
+        }
+        .no-tickets i {
+            font-size: 3.4rem;
+            color: rgba(255, 255, 255, 0.04);
+            display: block;
+            margin-bottom: 10px;
+        }
+        .no-tickets p {
+            color: rgba(255, 255, 255, 0.12);
+            font-size: 1rem;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== BOOKING NOTE ===== */
+        .booking-change-note {
+            background: rgba(59, 130, 246, 0.04);
+            border: 1px solid rgba(59, 130, 246, 0.06);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: -4px;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .booking-change-note i {
+            color: #60a5fa;
+            font-size: 0.9rem;
+        }
+        .booking-change-note .link {
+            color: var(--gold);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.2s;
+        }
+        .booking-change-note .link:hover {
+            color: var(--gold-light);
+        }
+        .booking-payment-warning {
+            background: rgba(251, 191, 36, 0.06);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 14px 0 10px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .booking-payment-warning i {
+            color: #fbbf24;
+            font-size: 1.1rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .booking-payment-warning strong {
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .booking-payment-warning .highlight {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== INTRO ===== -->
+    <div id="introPage">
+        <div class="intro-bg">
+            <div class="orb"></div>
+            <div class="orb"></div>
+            <div class="orb"></div>
+            <div class="orb"></div>
+        </div>
+        <div class="intro-content">
+            <div class="big-icon"><i class="fas fa-crown"></i></div>
+            <h1>BLOOMING</h1>
+            <p class="sub">✨ Glowing Happiness ✨</p>
+            <p class="tagline">
+                <strong>Minishow thường niên</strong> do Tổ PDP - FPT School Cầu Giấy tổ chức.<br />
+                Nơi hội tụ tài năng, âm nhạc và nghệ thuật.
+            </p>
+            <div class="intro-grid" id="introGrid">
+                <div class="item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div class="label">Thời gian</div>
+                    <div class="value" id="introDate">Đang tải...</div>
+                </div>
+                <div class="item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="label">Địa điểm</div>
+                    <div class="value" id="introLocation">Đang tải...</div>
+                </div>
+                <div class="item">
+                    <i class="fas fa-users"></i>
+                    <div class="label">Đơn vị</div>
+                    <div class="value">Tổ PDP</div>
+                </div>
+                <div class="item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <div class="label">Hình thức</div>
+                    <div class="value">Vé online</div>
+                </div>
+            </div>
+            <div class="intro-actions" id="introActions">
+                <button class="btn-primary" onclick="openAuthModal('login')">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                </button>
+                <button class="btn-secondary" onclick="openAuthModal('register')">
+                    <i class="fas fa-user-plus"></i> Đăng ký
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN ===== -->
+    <div id="mainContent">
+
+        <header class="topbar">
+            <div class="left">
+                <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <span class="brand">my<span>BLOOMING</span></span>
+                <div class="event-info">
+                    <span><i class="fas fa-calendar-alt"></i> <span id="headerDate">Đang tải...</span></span>
+                    <span><i class="fas fa-map-marker-alt"></i> <span id="headerLocation">Đang tải...</span></span>
+                </div>
+            </div>
+            <div class="user-area" id="userArea">
+                <div id="authButtons" class="auth-btns">
+                    <button class="login-btn" onclick="openAuthModal('login')">Đăng nhập</button>
+                    <button class="register-btn" onclick="openAuthModal('register')">Đăng ký</button>
+                </div>
+                <div id="userInfo" style="display:none;align-items:center;gap:8px;">
+                    <span class="avatar-sm" id="headerAvatar">U</span>
+                    <span class="uname" id="headerUserName">User</span>
+                    <button class="logout-btn" onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <div id="pageContainer">
+            <div class="page-wrap">
+
+                <!-- TAB: Giới thiệu -->
+                <div class="tab-content active" id="tabIntro">
+                    <div class="intro-tab-card">
+                        <div class="bg-glow"></div>
+                        <div class="bg-glow"></div>
+                        <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;">
+                            <div style="flex:1;min-width:200px;">
+                                <div class="big-icon"><i class="fas fa-crown"></i></div>
+                                <h2>BLOOMING</h2>
+                                <div class="sub">Glowing Happiness</div>
+                                <div class="desc">
+                                    <strong>BLOOMING</strong> là minishow thường niên do Tổ PDP tổ chức,
+                                    nơi các tài năng trẻ của FPT School Cầu Giấy thể hiện đam mê qua âm nhạc, vũ đạo và nghệ thuật.
+                                    Sự kiện là cầu nối giữa sáng tạo và cảm xúc, mang đến những khoảnh khắc tỏa sáng.
+                                </div>
+                                <div class="tags">
+                                    <span><i class="fas fa-music"></i> Âm nhạc</span>
+                                    <span><i class="fas fa-heart"></i> Nghệ thuật</span>
+                                    <span><i class="fas fa-users"></i> Cộng đồng</span>
+                                    <span><i class="fas fa-star"></i> Tỏa sáng</span>
+                                </div>
+                            </div>
+                            <div class="info-mini">
+                                <div class="box">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <div class="lbl">Thời gian</div>
+                                    <div class="val" id="introDate2">Đang tải...</div>
+                                </div>
+                                <div class="box">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <div class="lbl">Địa điểm</div>
+                                    <div class="val" id="introLocation2">Đang tải...</div>
+                                </div>
+                                <div class="box">
+                                    <i class="fas fa-users"></i>
+                                    <div class="lbl">Đơn vị</div>
+                                    <div class="val">Tổ PDP</div>
+                                </div>
+                                <div class="box">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    <div class="lbl">Hình thức</div>
+                                    <div class="val">Vé online</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== NÚT CHỨC NĂNG NỔI - chỉ hiển thị khi đã đăng nhập ===== -->
+                        <div id="introActionGrid" class="intro-action-grid" style="display:none;">
+                            <a class="action-btn" onclick="switchTab('booking')">
+                                <i class="fas fa-ticket-alt"></i>
+                                <div class="lbl">Đặt vé</div>
+                                <div class="subl">Tham gia ngay</div>
+                            </a>
+                            <a class="action-btn" onclick="switchTab('my-tickets')">
+                                <i class="fas fa-receipt"></i>
+                                <div class="lbl">Vé của tôi</div>
+                                <div class="subl">Quản lý vé</div>
+                            </a>
+                            <a class="action-btn" onclick="switchTab('profile')">
+                                <i class="fas fa-user-cog"></i>
+                                <div class="lbl">Tài khoản</div>
+                                <div class="subl">Thông tin cá nhân</div>
+                            </a>
+                            <a class="action-btn" onclick="switchTab('experience')">
+                                <i class="fas fa-star"></i>
+                                <div class="lbl">Trải nghiệm</div>
+                                <div class="subl">Khám phá</div>
+                            </a>
+                        </div>
+
+                        <!-- Fanpage embed -->
+                        <div class="fanpage-embed">
+                            <h4 style="color:rgba(255,255,255,0.2);font-weight:600;font-size:0.75rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <i class="fab fa-facebook" style="color:#1877f2;"></i> Fanpage BLOOMING
+                            </h4>
+                            <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FBlooming.Minishow%2F&tabs=timeline&width=340&height=280&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId"
+                            width="100%" height="280" style="border:none;overflow:hidden;border-radius:12px;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Đặt vé -->
+            <div class="tab-content" id="tabBooking">
+                <div class="booking-card">
+                    <h2>Đặt vé tham dự</h2>
+                    <div class="booking-closed" id="bookingClosedMsg">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h4>Cổng đặt vé đã đóng</h4>
+                        <p>Vui lòng liên hệ BTC để được hỗ trợ.</p>
+                    </div>
+                    <form id="bookingForm">
+                        <div style="margin-bottom:12px;">
+                            <label>Họ và tên <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="bName" class="input-field" required placeholder="Nhập họ tên" readonly />
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label>Số điện thoại <span style="color:#ef4444;">*</span></label>
+                            <input type="tel" id="bPhone" class="input-field" required placeholder="Nhập SĐT" readonly />
+                        </div>
+                        <!-- Note hướng dẫn đổi thông tin -->
+                        <div class="booking-change-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Để thay đổi thông tin cá nhân, Quý Khách vui lòng bấm <span class="link" onclick="switchTab('profile')">Vào đây</span>.</span>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label>Email <span style="color:#ef4444;">*</span></label>
+                            <input type="email" id="bEmail" class="input-field" readonly placeholder="Email" />
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label>Số lượng vé (<span id="bPriceDisplay">100.000đ</span>/vé)</label>
+                            <div class="qty-ctrl">
+                                <button type="button" id="qtyDec"><i class="fas fa-minus"></i></button>
+                                <input type="number" id="bQty" value="1" min="1" max="10" />
+                                <button type="button" id="qtyInc"><i class="fas fa-plus"></i></button>
+                            </div>
+                            <div style="font-size:0.65rem;color:rgba(255,255,255,0.12);margin-top:4px;">Tối đa <span id="bMaxQty">10</span> vé</div>
+                        </div>
+
+                        <div class="bank-box" style="margin-bottom:14px;">
+                            <h4><i class="fas fa-university"></i> Chuyển khoản qua VietQR</h4>
+                            <div class="info-row">
+                                <p><strong>Tên TK:</strong> <span id="bankName" class="highlight">N/A</span></p>
+                                <p><strong>Số TK:</strong> <span id="bankNumber" class="highlight">N/A</span></p>
+                                <p><strong>Ngân hàng:</strong> <span id="bankBank" class="highlight">N/A</span></p>
+                            </div>
+                            <div class="qr-vietqr-wrapper" id="qrVietQRWrapper">
+                                <img id="vietQrImg" src="" alt="VietQR" style="display:none;" />
+                                <div class="qr-actions">
+                                    <button type="button" id="downloadVietQrBtn" style="display:none;"><i class="fas fa-download"></i> Tải QR</button>
+                                </div>
+                            </div>
+                            <div class="transfer-content-wrapper">
+                                <div style="flex:1;min-width:100px;">
+                                    <div class="label">Nội dung chuyển khoản</div>
+                                    <div class="content" id="bTransferContent">Đang tải...</div>
+                                </div>
+                                <button type="button" class="copy-btn" id="copyTransferBtn"><i class="fas fa-copy"></i> Sao chép</button>
+                            </div>
+                            <div class="payment-note">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
+                                    <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.35);">
+                                        Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== THÔNG BÁO THANH TOÁN TRƯỚC KHI ĐẶT ===== -->
+                        <div class="booking-payment-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Quý Khách vui lòng thanh toán trước khi bấm <span class="highlight">Xác nhận đặt vé</span>,</strong>
+                                đây là hành động <strong>không thể hoàn tác</strong>.
+                            </div>
+                        </div>
+
+                        <div class="total-box" style="margin-bottom:16px;">
+                            <span class="label">Thành tiền</span>
+                            <span class="amount" id="bTotal">100.000đ</span>
+                        </div>
+                        <button type="submit" class="btn-gold" id="bookingSubmitBtn"><i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ</button>
+                        <div id="bMsg" class="msg-box"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB: Vé của tôi -->
+            <div class="tab-content" id="tabMyTickets">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                    <h2 style="font-weight:700;color:#fff;font-size:1.5rem;">Vé của tôi</h2>
+                    <button id="pdfDownloadBtn" class="btn-gold" style="width:auto;padding:10px 28px;display:none;"><i class="fas fa-file-pdf mr-2"></i> Tải PDF</button>
+                </div>
+                <div id="myTicketsNotes" style="display:none;background:rgba(59,130,246,0.03);border:1px solid rgba(59,130,246,0.06);border-radius:14px;padding:14px 18px;margin-bottom:16px;">
+                    <h4 style="color:#60a5fa;font-weight:700;font-size:0.9rem;display:flex;align-items:center;gap:8px;"><i class="fas fa-info-circle"></i> Lưu ý từ BTC</h4>
+                    <div id="myTicketsNotesContent" style="color:rgba(255,255,255,0.35);font-size:0.85rem;"></div>
+                </div>
+                <div class="stats-row" id="ticketStats">
+                    <div class="stat-box"><div class="num gold" id="statTotal">0</div><div class="lbl">Tổng</div></div>
+                    <div class="stat-box"><div class="num green" id="statPaid">0</div><div class="lbl">Đã thanh toán</div></div>
+                    <div class="stat-box"><div class="num amber" id="statPending">0</div><div class="lbl">Chờ thanh toán</div></div>
+                    <div class="stat-box"><div class="num blue" id="statChecked">0</div><div class="lbl">Check-in</div></div>
+                </div>
+                <div class="tickets-grid" id="ticketsGrid"></div>
+                <div class="no-tickets" id="noTicketsMsg" style="display:none;">
+                    <i class="fas fa-ticket-alt"></i>
+                    <p>Bạn chưa có vé nào</p>
+                    <button onclick="switchTab('booking')" class="btn-gold" style="width:auto;margin-top:12px;padding:10px 28px;"><i class="fas fa-shopping-cart mr-2"></i> Đặt vé ngay</button>
+                </div>
+            </div>
+
+            <!-- TAB: Tài khoản -->
+            <div class="tab-content" id="tabProfile">
+                <div class="profile-card">
+                    <div class="avatar-lg" id="profileAvatar">U</div>
+                    <div class="pname" id="profileName">Người dùng</div>
+                    <div class="pemail" id="profileEmail">email@example.com</div>
+                    <div style="text-align:center;margin-bottom:16px;color:rgba(255,255,255,0.15);font-size:0.8rem;" id="profilePhone">Chưa có SĐT</div>
+                    <form id="profileForm">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                            <div><label>Họ và tên <span style="color:#ef4444;">*</span></label>
+                                <input type="text" id="pName" class="input-field" required /></div>
+                            <div><label>Số điện thoại <span style="color:#ef4444;">*</span></label>
+                                <input type="tel" id="pPhone" class="input-field" required /></div>
+                        </div>
+                        <div style="margin-bottom:10px;">
+                            <label>Email <span style="color:#ef4444;">*</span></label>
+                            <input type="email" id="pEmail" class="input-field" required />
+                            <div style="font-size:0.6rem;color:rgba(255,255,255,0.06);margin-top:2px;">Dùng để đăng nhập</div>
+                        </div>
+                        <div style="border-top:1px solid var(--glass-border);padding-top:14px;margin-top:4px;">
+                            <h4 style="color:rgba(255,255,255,0.15);font-weight:600;font-size:0.85rem;margin-bottom:8px;"><i class="fas fa-key mr-2"></i> Đổi mật khẩu</h4>
+                            <div style="margin-bottom:8px;">
+                                <label>Mật khẩu cũ</label>
+                                <input type="password" id="pOldPw" class="input-field" placeholder="Để trống nếu không đổi" />
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                <div><label>Mật khẩu mới</label>
+                                    <input type="password" id="pNewPw" class="input-field" /></div>
+                                <div><label>Xác nhận</label>
+                                    <input type="password" id="pConfirmPw" class="input-field" /></div>
+                            </div>
+                            <div style="font-size:0.6rem;color:rgba(255,255,255,0.06);margin-top:4px;">Tối thiểu 6 ký tự</div>
+                        </div>
+                        <button type="submit" class="btn-gold" style="margin-top:14px;" id="profileSubmitBtn"><i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI</button>
+                        <div id="pMsg" class="msg-box"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB: Trải nghiệm -->
+            <div class="tab-content" id="tabExperience">
+                <h2 style="font-weight:700;color:#fff;font-size:1.5rem;margin-bottom:14px;">Trải nghiệm sự kiện</h2>
+                <div class="exp-embed" id="expEmbed">
+                    <div style="text-align:center;padding:50px 20px;color:rgba(255,255,255,0.06);">
+                        <i class="fas fa-spinner fa-spin text-2xl mb-3"></i>
+                        <p>Đang tải biểu mẫu...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar">
+    <div class="sidebar-inner">
+        <div class="sidebar-brand">
+            <div class="icon"><i class="fas fa-heart"></i></div>
+            <h2>my<span>BLOOMING</span></h2>
+            <button class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-guest" id="sidebarGuest">
+            <p>Đăng nhập để quản lý vé</p>
+            <button class="btn-gold" onclick="openAuthModal('login')"><i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập</button>
+        </div>
+        <div class="sidebar-user" id="sidebarUser">
+            <div class="avatar" id="sAvatar">U</div>
+            <div class="name" id="sName">Người dùng</div>
+            <div class="email" id="sEmail">email@example.com</div>
+            <div class="stats">
+                <div class="stat"><div class="num" id="sTotal">0</div><div class="lbl">Vé</div></div>
+                <div class="stat"><div class="num" id="sPaid">0</div><div class="lbl">Đã TT</div></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu</div>
+            <a class="nav-item active" onclick="switchTab('intro')"><i class="fas fa-info-circle"></i> Giới thiệu</a>
+            <a class="nav-item hidden-nav" onclick="switchTab('booking')"><i class="fas fa-ticket-alt"></i> Đặt vé</a>
+            <a class="nav-item hidden-nav" onclick="switchTab('my-tickets')"><i class="fas fa-receipt"></i> Vé của tôi <span class="badge" id="sBadge">0</span></a>
+            <a class="nav-item hidden-nav" onclick="switchTab('profile')"><i class="fas fa-user-cog"></i> Tài khoản</a>
+            <a class="nav-item hidden-nav" onclick="switchTab('experience')"><i class="fas fa-star"></i> Trải nghiệm</a>
+            <div class="nav-label">Hỗ trợ</div>
+            <a class="nav-item" onclick="showToast('📞 0705172524 (Mr.Hai) · 0343394931 (Ms.Thảo) · 📧 blooming.fsc@gmail.com','info')"><i class="fas fa-headset"></i> Hỗ trợ</a>
+            <a class="nav-item" onclick="showToast('✨ BLOOMING Minishow · Tổ PDP - FPT School Cầu Giấy ✨','info')"><i class="fas fa-info-circle"></i> Về sự kiện</a>
+        </nav>
+    </div>
+    <div class="sidebar-footer">© BLOOMING Production · v3.6</div>
+</div>
+
+<div id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+        <h2 id="authTitle">Chào mừng</h2>
+        <div class="sub" id="authSub">Đăng nhập hoặc tạo tài khoản</div>
+        <div class="auth-tabs">
+            <button class="active" id="authTabLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
+            <button id="authTabRegister" onclick="switchAuthTab('register')">Đăng ký</button>
+        </div>
+        <form id="loginForm">
+            <div style="margin-bottom:10px;">
+                <label>Số điện thoại</label>
+                <input type="tel" id="loginPhone" class="input-field" required placeholder="Nhập SĐT" />
+            </div>
+            <div style="margin-bottom:10px;">
+                <label>Mật khẩu</label>
+                <input type="password" id="loginPassword" class="input-field" required placeholder="Nhập mật khẩu" />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập</button>
+            <div class="divider"><span>Hoặc</span></div>
+            <button type="button" onclick="openQrScanner()" class="btn-outline"><i class="fas fa-qrcode mr-2"></i> Quét QR đăng nhập</button>
+            <div style="text-align:center;margin-top:10px;">
+                <a href="#" onclick="openForgotPasswordModal();return false;" style="color:var(--gold);font-size:0.75rem;text-decoration:none;opacity:0.3;">Quên mật khẩu?</a>
+            </div>
+            <div id="loginMsg" class="msg-box"></div>
+        </form>
+        <form id="registerForm" style="display:none;">
+            <div style="margin-bottom:8px;">
+                <label>Họ và tên</label>
+                <input type="text" id="regName" class="input-field" required placeholder="Nhập họ tên" />
+            </div>
+            <div style="margin-bottom:8px;">
+                <label>Số điện thoại <span style="color:#ef4444;">*</span></label>
+                <input type="tel" id="regPhone" class="input-field" required placeholder="Nhập SĐT" />
+            </div>
+            <div style="margin-bottom:8px;">
+                <label>Email</label>
+                <input type="email" id="regEmail" class="input-field" required placeholder="Nhập email" />
+            </div>
+            <div style="margin-bottom:10px;">
+                <label>Mật khẩu</label>
+                <input type="password" id="regPassword" class="input-field" required placeholder="Ít nhất 6 ký tự" />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fas fa-user-plus mr-2"></i> Đăng ký</button>
+            <div id="regMsg" class="msg-box"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="forgotModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeForgotPasswordModal()">&times;</button>
+        <h2>Đặt lại mật khẩu</h2>
+        <div class="sub">Nhập SĐT, admin sẽ hỗ trợ bạn</div>
+        <form id="forgotForm">
+            <div style="margin-bottom:12px;">
+                <label>Số điện thoại</label>
+                <input type="tel" id="forgotPhone" class="input-field" required placeholder="Nhập SĐT" />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fas fa-paper-plane mr-2"></i> Gửi yêu cầu</button>
+            <div id="forgotMsg" class="msg-box"></div>
+        </form>
+    </div>
+</div>
+
+<!-- QR Scanner Modal -->
+<div class="modal-overlay" id="qrScannerModal">
+    <div class="modal-box" style="max-width:560px;">
+        <button class="close-btn" onclick="closeQrScannerAndReset()">&times;</button>
+        <h2><i class="fas fa-qrcode mr-2" style="color:var(--gold);"></i> Quét mã QR</h2>
+        <div class="sub">Đưa mã QR trên vé vào khung hình</div>
+        <div id="qr-reader" style="width:100%;border-radius:16px;overflow:hidden;background:#000;"></div>
+        <div class="qr-status" id="qrStatus"><i class="fas fa-spinner fa-spin mr-2"></i> Đang khởi tạo...</div>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:center;">
+            <button onclick="closeQrScannerAndReset()" style="background:var(--glass);border:1px solid var(--glass-border);color:rgba(255,255,255,0.25);padding:8px 24px;border-radius:40px;font-weight:500;cursor:pointer;font-size:0.8rem;">Hủy</button>
+            <button onclick="restartQrScanner()" style="background:var(--glass);border:1px solid var(--glass-border);color:rgba(255,255,255,0.25);padding:8px 24px;border-radius:40px;font-weight:500;cursor:pointer;font-size:0.8rem;"><i class="fas fa-redo mr-1.5"></i> Thử lại</button>
+        </div>
+    </div>
+</div>
+
+<!-- QR Confirm Modal -->
+<div class="modal-overlay" id="qrConfirmModal">
+    <div class="modal-box" style="max-width:400px;">
+        <button class="close-btn" onclick="closeQrConfirmModal()">&times;</button>
+        <div style="text-align:center;">
+            <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#0b1628;margin:0 auto 8px;box-shadow:0 0 0 3px rgba(201,168,76,0.08);" id="qcAvatar">U</div>
+            <h3 style="color:#fff;font-weight:700;font-size:1.2rem;" id="qcName">Người dùng</h3>
+            <p style="color:rgba(255,255,255,0.15);font-size:0.8rem;" id="qcEmail">email@example.com</p>
+            <div style="font-size:1.3rem;font-weight:700;color:var(--gold);margin:4px 0;" id="qcPhone">09******78</div>
+            <div style="width:90px;height:90px;margin:6px auto;border-radius:12px;background:var(--glass);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;padding:4px;" id="qcPreview">
+                <i class="fas fa-ticket-alt" style="font-size:2.2rem;color:rgba(255,255,255,0.04);"></i>
+            </div>
+            <p style="color:rgba(255,255,255,0.15);font-size:0.75rem;margin-bottom:12px;">Xác nhận đây là tài khoản của bạn?</p>
+            <div style="display:flex;gap:8px;justify-content:center;">
+                <button onclick="closeQrConfirmModal()" style="background:var(--glass);border:1px solid var(--glass-border);color:rgba(255,255,255,0.25);padding:10px 24px;border-radius:40px;font-weight:500;cursor:pointer;">Hủy</button>
+                <button onclick="confirmQrLogin()" class="btn-gold" style="width:auto;padding:10px 28px;"><i class="fas fa-check-circle mr-1.5"></i> Xác nhận</button>
+            </div>
+            <div id="qcMsg" class="msg-box"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Ticket Modal -->
+<div class="modal-overlay" id="editTicketModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeEditTicketModal()">&times;</button>
+        <h2>Chỉnh sửa vé</h2>
+        <div class="sub">Cập nhật thông tin cá nhân</div>
+        <form id="editTicketForm">
+            <input type="hidden" id="editTicketId" />
+            <div style="margin-bottom:8px;">
+                <label>Mã vé</label>
+                <input type="text" id="editTicketCode" class="input-field" readonly style="opacity:0.2;" />
+            </div>
+            <div style="margin-bottom:8px;">
+                <label>Họ và tên <span style="color:#ef4444;">*</span></label>
+                <input type="text" id="editTicketName" class="input-field" required />
+            </div>
+            <div style="margin-bottom:10px;">
+                <label>Số điện thoại <span style="color:#ef4444;">*</span></label>
+                <input type="tel" id="editTicketPhone" class="input-field" required />
+            </div>
+            <button type="submit" class="btn-gold"><i class="fas fa-save mr-2"></i> Lưu thay đổi</button>
+            <div id="editTicketMsg" class="msg-box"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal-overlay" id="transferModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeTransferModal()">&times;</button>
+        <h2>Chuyển nhượng vé</h2>
+        <div class="sub">Chuyển vé cho người khác</div>
+        <form id="transferForm">
+            <input type="hidden" id="transferId" />
+            <div style="margin-bottom:8px;">
+                <label>Mã vé</label>
+                <input type="text" id="transferCode" class="input-field" readonly style="opacity:0.2;" />
+            </div>
+            <div style="margin-bottom:8px;">
+                <label>Email người nhận <span style="color:#ef4444;">*</span></label>
+                <input type="email" id="transferEmail" class="input-field" required placeholder="Nhập email" />
+            </div>
+            <div style="margin-bottom:10px;">
+                <label>SĐT người nhận <span style="color:#ef4444;">*</span></label>
+                <input type="tel" id="transferPhone" class="input-field" required placeholder="Nhập SĐT" />
+            </div>
+            <div style="background:rgba(251,191,36,0.03);border:1px solid rgba(251,191,36,0.06);border-radius:12px;padding:10px 14px;margin-bottom:12px;color:rgba(255,255,255,0.2);font-size:0.75rem;">
+                <i class="fas fa-exclamation-triangle mr-1.5" style="color:#fbbf24;"></i>
+                <strong>Lưu ý:</strong> Sau khi chuyển, vé thuộc về người nhận và không thể hoàn tác.
+            </div>
+            <button type="submit" class="btn-gold"><i class="fas fa-exchange-alt mr-2"></i> Xác nhận chuyển</button>
+            <div id="transferMsg" class="msg-box"></div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== PDF TEMPLATE ===== -->
+<div id="pdfTemplate">
+    <div class="pdf-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+    <div class="pdf-content">
+        <div class="pdf-header"><h1>BLOOMING</h1><p>VÉ THAM GIA SỰ KIỆN</p></div>
+        <div class="pdf-event">
+            <h3>Thông tin sự kiện</h3>
+            <p><i class="fas fa-calendar-alt"></i> Thời gian: <span id="pdfEventDate"></span></p>
+            <p><i class="fas fa-map-marker-alt"></i> Địa điểm: <span id="pdfEventLocation"></span></p>
+        </div>
+        <div id="pdfTicketList"></div>
+        <div class="pdf-footer"><p>Cảm ơn bạn đã tham gia BLOOMING!</p><p style="margin-top:2px;">Vui lòng xuất trình vé khi check-in.</p></div>
+    </div>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+    // ─── FIREBASE ──────────────────────────────────────────────
+    const firebaseConfig = {
+        apiKey: "AIzaSyCtVhz-gzszZloCR6fwnoQideVobJQT5gA",
+        authDomain: "blooming-226-test.firebaseapp.com",
+        databaseURL: "https://blooming-2026-test-default-rtdb.firebaseio.com",
+        projectId: "blooming-2026-test",
+        storageBucket: "blooming-2026-test.appspot.com",
+        messagingSenderId: "188241867177",
+        appId: "1:188241867177:web:ac5b410ca32159817014b8",
+        measurementId: "G-TLKCP2WEJC"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ─── GLOBALS ──────────────────────────────────────────────
+    let currentUser = null;
+    let userTickets = [];
+    let ticketPrice = 100000;
+    let maxQty = 10;
+    let eventInfo = {};
+    let bankInfo = { accountNumber: '', bankCode: '', accountName: '', transferContentPrefix: 'BLOOMING' };
+    let html5Qr = null;
+    let qrScanned = false;
+    let qrPendingUser = null;
+    let qrPendingTicket = null;
+    let toastTimer = null;
+
+    // ─── DOM REFS ──────────────────────────────────────────────
+    const $ = id => document.getElementById(id);
+    const introPage = $('introPage');
+    const mainContent = $('mainContent');
+    const sidebar = $('sidebar');
+    const overlay = $('sidebarOverlay');
+    const toastEl = $('toast');
+
+    // ─── TOAST ──────────────────────────────────────────────
+    function showToast(msg, type = 'info', duration = 2000) {
+        clearTimeout(toastTimer);
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-exclamation-circle',
+            warning: 'fa-triangle-exclamation',
+            info: 'fa-circle-info'
+        };
+        toastEl.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+        toastEl.className = type;
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(() => {
+            toastEl.classList.remove('show');
+        }, duration);
+    }
+
+    // ─── SIDEBAR ──────────────────────────────────────────────
+    function toggleSidebar() {
+        const isOpen = sidebar.classList.contains('open');
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('show');
+    }
+
+    // ─── TABS ──────────────────────────────────────────────────
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('active'));
+
+        const map = { intro: 'tabIntro', booking: 'tabBooking', 'my-tickets': 'tabMyTickets', profile: 'tabProfile',
+            experience: 'tabExperience' };
+        const el = $(map[tab]);
+        if (el) el.classList.add('active');
+
+        const navMap = { intro: 0, booking: 1, 'my-tickets': 2, profile: 3, experience: 4 };
+        const items = document.querySelectorAll('.sidebar-nav .nav-item');
+        if (items[navMap[tab]]) items[navMap[tab]].classList.add('active');
+
+        if (tab === 'my-tickets') loadMyTickets();
+        if (tab === 'booking') updateBookingForm();
+        if (tab === 'profile') loadProfile();
+        if (tab === 'experience') loadExperience();
+
+        if (window.innerWidth < 768) { sidebar.classList.remove('open');
+            overlay.classList.remove('show'); }
+    }
+
+    // ─── FAVICON ──────────────────────────────────────────────
+    function loadFavicon() {
+        db.ref('settings/faviconUrl').once('value').then(snap => {
+            const url = snap.val();
+            if (url && typeof url === 'string' && url.trim() !== '') {
+                const link = document.getElementById('faviconLink');
+                if (link) link.href = url;
+            }
+        }).catch(err => console.warn('Không thể tải favicon:', err));
+    }
+
+    // ─── AUTH ──────────────────────────────────────────────────
+    function checkSession() {
+        const stored = localStorage.getItem('blooming_user');
+        if (stored) {
+            try {
+                currentUser = JSON.parse(stored);
+                applyUserUI();
+                return true;
+            } catch (e) { currentUser = null; }
+        }
+        applyGuestUI();
+        return false;
+    }
+
+    function applyGuestUI() {
+        $('sidebarGuest').style.display = 'block';
+        $('sidebarUser').classList.remove('show');
+        $('authButtons').style.display = 'flex';
+        $('userInfo').style.display = 'none';
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach((el, i) => {
+            if (i >= 1 && i <= 4) el.classList.add('hidden-nav');
+            else el.classList.remove('hidden-nav');
+        });
+        $('sBadge').textContent = '0';
+        introPage.style.display = 'flex';
+        mainContent.style.display = 'none';
+        // Ẩn action grid
+        const grid = $('introActionGrid');
+        if (grid) grid.style.display = 'none';
+    }
+
+    function applyUserUI() {
+        $('sidebarGuest').style.display = 'none';
+        $('sidebarUser').classList.add('show');
+        $('authButtons').style.display = 'none';
+        $('userInfo').style.display = 'flex';
+
+        const name = currentUser.name || 'Người dùng';
+        const email = currentUser.email || 'email@example.com';
+        const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'U';
+
+        $('sAvatar').textContent = initials;
+        $('sName').textContent = name;
+        $('sEmail').textContent = email;
+        $('headerAvatar').textContent = initials;
+        $('headerUserName').textContent = name;
+        $('profileAvatar').textContent = initials;
+
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('hidden-nav'));
+
+        introPage.style.display = 'none';
+        mainContent.style.display = 'flex';
+
+        // Hiện action grid
+        const grid = $('introActionGrid');
+        if (grid) grid.style.display = 'grid';
+
+        loadMyTickets();
+        updateBookingForm();
+        loadProfile();
+        loadExperience();
+        switchTab('intro');
+        showToast(`Chào mừng, ${name}!`, 'success', 2000);
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const phone = $('loginPhone').value.trim();
+        const password = $('loginPassword').value.trim();
+        const msg = $('loginMsg');
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang đăng nhập...';
+        msg.classList.remove('show');
+
+        try {
+            const snap = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
+            if (!snap.exists()) {
+                msg.textContent = 'SĐT không tồn tại.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            let found = null;
+            snap.forEach(child => {
+                const d = child.val();
+                if (d.password === password) {
+                    found = { uid: child.key, email: d.email || '', name: d.name, phone: d.phone };
+                    return true;
+                }
+            });
+            if (!found) {
+                msg.textContent = 'Mật khẩu không đúng.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            currentUser = found;
+            localStorage.setItem('blooming_user', JSON.stringify(currentUser));
+            msg.textContent = 'Đăng nhập thành công!';
+            msg.className = 'msg-box show success';
+            setTimeout(() => {
+                closeAuthModal();
+                applyUserUI();
+            }, 600);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập';
+        }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const name = $('regName').value.trim();
+        const phone = $('regPhone').value.trim();
+        const email = $('regEmail').value.trim();
+        const password = $('regPassword').value.trim();
+        const msg = $('regMsg');
+        const btn = e.target.querySelector('button[type="submit"]');
+
+        if (password.length < 6) {
+            msg.textContent = 'Mật khẩu tối thiểu 6 ký tự.';
+            msg.className = 'msg-box show error';
+            return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang đăng ký...';
+        msg.classList.remove('show');
+
+        try {
+            const exist = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
+            if (exist.exists()) {
+                msg.textContent = 'SĐT đã được sử dụng.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            if (email) {
+                const eExist = await db.ref('users').orderByChild('email').equalTo(email).once('value');
+                if (eExist.exists()) {
+                    msg.textContent = 'Email đã được sử dụng.';
+                    msg.className = 'msg-box show error';
+                    return;
+                }
+            }
+            const ref = db.ref('users').push();
+            const uid = ref.key;
+            await ref.set({ email: email || '', password, name, phone, createdAt: new Date().toISOString() });
+            currentUser = { uid, email: email || '', name, phone };
+            localStorage.setItem('blooming_user', JSON.stringify(currentUser));
+            msg.textContent = 'Đăng ký thành công!';
+            msg.className = 'msg-box show success';
+            setTimeout(() => {
+                closeAuthModal();
+                applyUserUI();
+            }, 600);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i> Đăng ký';
+        }
+    }
+
+    function signOutUser() {
+        currentUser = null;
+        localStorage.removeItem('blooming_user');
+        applyGuestUI();
+        showToast('Đã đăng xuất', 'info', 2000);
+    }
+
+    async function handleForgotPassword(e) {
+        e.preventDefault();
+        const phone = $('forgotPhone').value.trim();
+        const msg = $('forgotMsg');
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang gửi...';
+        msg.classList.remove('show');
+        try {
+            const snap = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
+            if (!snap.exists()) {
+                msg.textContent = 'SĐT không tồn tại.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            await db.ref('passwordResetRequests').push({ phone, requestedAt: new Date().toISOString(),
+                status: 'pending' });
+            msg.textContent = 'Yêu cầu đã gửi. Admin sẽ liên hệ bạn!';
+            msg.className = 'msg-box show success';
+            setTimeout(() => closeForgotPasswordModal(), 2000);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Gửi yêu cầu';
+        }
+    }
+
+    // ─── MODAL CONTROLS ──────────────────────────────────────
+    function openAuthModal(tab) {
+        $('authModal').classList.add('open');
+        switchAuthTab(tab || 'login');
+        $('loginMsg').classList.remove('show');
+        $('regMsg').classList.remove('show');
+    }
+
+    function closeAuthModal() {
+        $('authModal').classList.remove('open');
+        $('loginForm').reset();
+        $('registerForm').reset();
+    }
+
+    function switchAuthTab(tab) {
+        const tl = $('authTabLogin');
+        const tr = $('authTabRegister');
+        const lf = $('loginForm');
+        const rf = $('registerForm');
+        const title = $('authTitle');
+        const sub = $('authSub');
+        if (tab === 'login') {
+            tl.className = 'active';
+            tr.className = '';
+            lf.style.display = 'block';
+            rf.style.display = 'none';
+            title.textContent = 'Chào mừng trở lại';
+            sub.textContent = 'Đăng nhập bằng SĐT hoặc quét QR';
+        } else {
+            tr.className = 'active';
+            tl.className = '';
+            rf.style.display = 'block';
+            lf.style.display = 'none';
+            title.textContent = 'Tạo tài khoản';
+            sub.textContent = 'Tham gia BLOOMING ngay hôm nay';
+        }
+    }
+
+    function openForgotPasswordModal() {
+        closeAuthModal();
+        $('forgotModal').classList.add('open');
+        $('forgotMsg').classList.remove('show');
+        $('forgotForm').reset();
+    }
+
+    function closeForgotPasswordModal() {
+        $('forgotModal').classList.remove('open');
+    }
+
+    function openEditTicket(id) {
+        $('editTicketModal').classList.add('open');
+        $('editTicketMsg').classList.remove('show');
+        $('editTicketId').value = id;
+        db.ref('tickets/' + id).once('value', snap => {
+            const t = snap.val();
+            if (t) {
+                $('editTicketCode').value = t.assignedCode || t.id || '(Chưa gán)';
+                $('editTicketName').value = t.name || '';
+                $('editTicketPhone').value = t.phone || '';
+            }
+        });
+    }
+
+    function closeEditTicketModal() {
+        $('editTicketModal').classList.remove('open');
+        $('editTicketForm').reset();
+    }
+
+    function openTransfer(id) {
+        $('transferModal').classList.add('open');
+        $('transferMsg').classList.remove('show');
+        $('transferId').value = id;
+        db.ref('tickets/' + id).once('value', snap => {
+            const t = snap.val();
+            if (t) $('transferCode').value = t.assignedCode || t.id || '(Chưa gán)';
+        });
+        $('transferForm').reset();
+    }
+
+    function closeTransferModal() {
+        $('transferModal').classList.remove('open');
+    }
+
+    // ─── QR SCANNER ──────────────────────────────────────────
+    function openQrScanner() {
+        if ($('authModal').classList.contains('open')) closeAuthModal();
+        $('qrScannerModal').classList.add('open');
+        qrScanned = false;
+        $('qrStatus').innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang khởi tạo...';
+        setTimeout(initQrScanner, 500);
+    }
+
+    function closeQrScanner() {
+        $('qrScannerModal').classList.remove('open');
+        stopQrScanner();
+    }
+
+    function closeQrScannerAndReset() {
+        closeQrScanner();
+        qrPendingUser = null;
+        qrPendingTicket = null;
+        qrScanned = false;
+    }
+
+    function stopQrScanner() {
+        if (html5Qr) {
+            try { html5Qr.stop().catch(() => {}); } catch (e) {}
+            try { html5Qr.clear().catch(() => {}); } catch (e) {}
+            html5Qr = null;
+        }
+    }
+
+    function restartQrScanner() {
+        qrScanned = false;
+        $('qrStatus').innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang khởi động lại...';
+        stopQrScanner();
+        setTimeout(initQrScanner, 400);
+    }
+
+    function initQrScanner() {
+        const el = $('qr-reader');
+        if (!el) return;
+        try {
+            html5Qr = new Html5Qrcode('qr-reader');
+            const config = { fps: 25, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 };
+            html5Qr.start({ facingMode: 'environment' }, config, onQrScanSuccess, onQrScanError)
+                .then(() => {
+                    $('qrStatus').innerHTML =
+                        '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Sẵn sàng. Đưa mã QR vào khung.';
+                })
+                .catch(err => {
+                    $('qrStatus').innerHTML =
+                        `<i class="fas fa-exclamation-triangle mr-2" style="color:#ef4444;"></i> Lỗi camera: ${err.message || 'Kiểm tra quyền truy cập.'}`;
+                    showToast('Không thể truy cập camera.', 'error', 2000);
+                });
+        } catch (e) {
+            $('qrStatus').innerHTML = `<i class="fas fa-exclamation-triangle mr-2" style="color:#ef4444;"></i> Lỗi: ${e.message}`;
+            showToast('Lỗi khởi tạo QR.', 'error', 2000);
+        }
+    }
+
+    function onQrScanError(err) {
+        if (err && err.includes('NotFoundException')) return;
+    }
+
+    async function onQrScanSuccess(decodedText) {
+        if (qrScanned) return;
+        qrScanned = true;
+        $('qrStatus').innerHTML = '<i class="fas fa-spinner fa-spin mr-2" style="color:#fbbf24;"></i> Đang xác thực...';
+        stopQrScanner();
+
+        try {
+            if (!decodedText || typeof decodedText !== 'string' || !decodedText.trim()) {
+                throw new Error('Mã QR không hợp lệ.');
+            }
+            let foundTicket = null,
+                foundUid = null;
+            const allSnap = await db.ref('tickets').once('value');
+            allSnap.forEach(child => {
+                const t = child.val();
+                if (t.assignedCode === decodedText && t.paid === true) {
+                    foundTicket = { id: child.key, ...t };
+                    foundUid = t.uid;
+                    return true;
+                }
+            });
+            if (!foundTicket || !foundUid) {
+                $('qrStatus').innerHTML =
+                    '<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Mã QR không khớp với vé đã thanh toán.';
+                showToast('Mã QR không hợp lệ.', 'error', 2000);
+                setTimeout(() => { qrScanned = false;
+                    $('qrStatus').innerHTML =
+                        '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
+                    restartQrScanner(); }, 2500);
+                return;
+            }
+            const userSnap = await db.ref('users/' + foundUid).once('value');
+            const userData = userSnap.val();
+            if (!userData) {
+                $('qrStatus').innerHTML = '<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Tài khoản không tồn tại.';
+                showToast('Không tìm thấy tài khoản.', 'error', 2000);
+                setTimeout(() => { qrScanned = false;
+                    $('qrStatus').innerHTML =
+                        '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
+                    restartQrScanner(); }, 2500);
+                return;
+            }
+            qrPendingUser = {
+                uid: foundUid,
+                name: userData.name || 'Người dùng',
+                email: userData.email || '',
+                phone: userData.phone || '',
+            };
+            qrPendingTicket = foundTicket;
+            closeQrScanner();
+            showQrConfirmModal(qrPendingUser, foundTicket);
+        } catch (error) {
+            $('qrStatus').innerHTML = `<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Lỗi: ${error.message || 'Thử lại.'}`;
+            showToast('Lỗi xác thực QR.', 'error', 2000);
+            setTimeout(() => { qrScanned = false;
+                $('qrStatus').innerHTML =
+                    '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
+                restartQrScanner(); }, 3000);
+        }
+    }
+
+    function showQrConfirmModal(user, ticket) {
+        if (!user) { showToast('Dữ liệu không hợp lệ.', 'error', 2000); return; }
+        const name = user.name || 'Người dùng';
+        const email = user.email || '';
+        const phone = user.phone || '';
+        const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'U';
+        $('qcAvatar').textContent = initials;
+        $('qcName').textContent = name;
+        $('qcEmail').textContent = email || '(Chưa có email)';
+        let masked = 'Không có SĐT';
+        if (phone.length >= 4) {
+            const first2 = phone.substring(0, 2);
+            const last2 = phone.substring(phone.length - 2);
+            const stars = '*'.repeat(Math.max(phone.length - 4, 0));
+            masked = first2 + stars + last2;
+        } else if (phone.length > 0) { masked = phone[0] + '*'.repeat(phone.length - 1); }
+        $('qcPhone').textContent = masked;
+        const preview = $('qcPreview');
+        if (ticket && ticket.assignedCode) {
+            preview.innerHTML =
+                `<div style="text-align:center;"><i class="fas fa-ticket-alt" style="font-size:2rem;color:var(--gold);"></i><p style="font-size:0.6rem;color:rgba(255,255,255,0.08);margin-top:2px;font-family:monospace;">${ticket.assignedCode}</p></div>`;
+        } else {
+            preview.innerHTML = `<i class="fas fa-ticket-alt" style="font-size:2.2rem;color:rgba(255,255,255,0.03);"></i>`;
+        }
+        $('qcMsg').classList.remove('show');
+        $('qrConfirmModal').classList.add('open');
+    }
+
+    function closeQrConfirmModal() {
+        $('qrConfirmModal').classList.remove('open');
+        qrPendingUser = null;
+        qrPendingTicket = null;
+    }
+
+    async function confirmQrLogin() {
+        if (!qrPendingUser) { showToast('Không có thông tin đăng nhập.', 'error', 2000); return; }
+        const msg = $('qcMsg');
+        msg.classList.remove('show');
+        const btn = document.querySelector('#qrConfirmModal .btn-gold');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang đăng nhập...';
+        try {
+            const snap = await db.ref('users/' + qrPendingUser.uid).once('value');
+            const data = snap.val();
+            if (!data) {
+                msg.textContent = 'Tài khoản không tồn tại.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            currentUser = {
+                uid: qrPendingUser.uid,
+                email: data.email || '',
+                name: data.name || 'Người dùng',
+                phone: data.phone || '',
+            };
+            localStorage.setItem('blooming_user', JSON.stringify(currentUser));
+            $('qrConfirmModal').classList.remove('open');
+            applyUserUI();
+            switchTab('my-tickets');
+            showToast(`Đăng nhập thành công! Chào ${currentUser.name}`, 'success', 2000);
+            qrPendingUser = null;
+            qrPendingTicket = null;
+        } catch (e) {
+            msg.textContent = 'Lỗi: ' + e.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle mr-1.5"></i> Xác nhận';
+        }
+    }
+
+    // ─── BANK MAP ────────────────────────────────────────────
+    const BANK_MAP = [
+        { name: /vietcombank|vcb|ngoại thương/i, code: 'VCB' },
+        { name: /vietinbank|icb|công thương/i, code: 'ICB' },
+        { name: /techcombank|tcb|kỹ thương/i, code: 'TCB' },
+        { name: /bidv|đầu tư|phát triển/i, code: 'BIDV' },
+        { name: /mbbank|quân đội|mb/i, code: 'MB' },
+        { name: /sacombank|stb|sài gòn thương tín/i, code: 'STB' },
+        { name: /vpbank|vpb|thịnh vượng/i, code: 'VPB' },
+        { name: /acb|á châu/i, code: 'ACB' },
+        { name: /tpbank|tpb|tiên phong/i, code: 'TPB' },
+        { name: /vib|quốc tế/i, code: 'VIB' },
+        { name: /hdbank|hdb|phát triển/i, code: 'HDB' },
+        { name: /msb|hàng hải/i, code: 'MSB' },
+        { name: /shb|sài gòn hà nội/i, code: 'SHB' },
+        { name: /lienvietpostbank|lpb|bưu điện/i, code: 'LPB' },
+        { name: /bacabank|bab|bắc á/i, code: 'BAB' },
+        { name: /vietcapitalbank|vccb|bản việt|bvbank/i, code: 'VCCB' },
+        { name: /namabank|nab|nam á/i, code: 'NAB' },
+        { name: /eximbank|eib|xuất nhập khẩu/i, code: 'EIB' },
+        { name: /ocb|phương đông/i, code: 'OCB' },
+        { name: /kienlongbank|klb|kiên long/i, code: 'KLB' },
+        { name: /abbank|abb|an bình/i, code: 'ABB' },
+        { name: /seabank|seab|đông nam á/i, code: 'SEAB' },
+        { name: /pgbank|pgb|thịnh vượng phát triển/i, code: 'PGB' },
+        { name: /vietabank|vab|việt á/i, code: 'VAB' },
+        { name: /scb|sài gòn/i, code: 'SCB' },
+        { name: /gpbank|gp|kỷ nguyên/i, code: 'GPB' },
+        { name: /pvcombank|pvc|đại chúng/i, code: 'PVCB' },
+        { name: /ncb|quốc dân/i, code: 'NCB' },
+        { name: /vietbank|thương tín/i, code: 'VIETBANK' },
+        { name: /saigonbank|sài gòn công thương|sgicb/i, code: 'SGICB' },
+        { name: /baovietbank|bvb|bảo việt/i, code: 'BVB' },
+        { name: /coopbank|hợp tác xã/i, code: 'COOPBANK' },
+        { name: /agribank|vba|nông nghiệp/i, code: 'VBA' },
+        { name: /shinhan/i, code: 'SHBVN' },
+        { name: /hsbc/i, code: 'HSBC' },
+        { name: /standard charter|scbvn/i, code: 'SCVN' },
+        { name: /cimb/i, code: 'CIMB' },
+        { name: /indovina|ivb/i, code: 'IVB' },
+        { name: /publicbank|pbvn/i, code: 'PBVN' },
+        { name: /hongleong|hlbvn/i, code: 'HLBVN' },
+        { name: /woori|wvn/i, code: 'WVN' },
+        { name: /dbs/i, code: 'DBS' },
+        { name: /uob/i, code: 'UOB' },
+        { name: /kookmin/i, code: 'KBHN' },
+        { name: /nonghyup/i, code: 'NHBHN' }
+    ];
+
+    function getBankCodeFromName(bankName) {
+        if (!bankName) return 'VCB';
+        const trimmed = bankName.trim();
+        for (const entry of BANK_MAP) {
+            if (entry.name.test(trimmed)) return entry.code;
+        }
+        return 'VCB';
+    }
+
+    // ─── LOAD SETTINGS ──────────────────────────────────────
+    let bookingGateOpen = false;
+    let totalTicketPool = 0;
+
+    function loadSettings() {
+        db.ref('settings/ticket').on('value', snap => {
+            const s = snap.val() || {};
+            ticketPrice = s.price || 100000;
+            // Lấy maxQuantity từ đúng vị trí settings/ticket/maxQuantity
+            const rawMax = s.maxQuantity;
+            if (rawMax !== undefined && rawMax !== null && !isNaN(parseInt(rawMax))) {
+                maxQty = parseInt(rawMax);
+            } else {
+                maxQty = 10;
+            }
+            $('bPriceDisplay').textContent = ticketPrice.toLocaleString('vi-VN') + 'đ';
+            $('bMaxQty').textContent = maxQty;
+            // Cập nhật max cho input
+            const qtyInput = $('bQty');
+            qtyInput.max = maxQty;
+            if (parseInt(qtyInput.value) > maxQty) qtyInput.value = maxQty;
+            updateBookingTotal();
+        });
+
+        db.ref('settings/eventInfo').on('value', snap => {
+            const info = snap.val() || {};
+            eventInfo = info;
+            const dateStr = info.dateTime || 'Đang tải...';
+            const locStr = info.location || 'Đang tải...';
+            $('headerDate').textContent = dateStr;
+            $('headerLocation').textContent = locStr;
+            $('introDate').textContent = dateStr;
+            $('introLocation').textContent = locStr;
+            $('introDate2').textContent = dateStr;
+            $('introLocation2').textContent = locStr;
+            $('pdfEventDate').textContent = dateStr;
+            $('pdfEventLocation').textContent = locStr;
+            if (info.notes && info.notes.trim()) {
+                $('myTicketsNotes').style.display = 'block';
+                $('myTicketsNotesContent').innerHTML = info.notes.replace(/\n/g, '<br>');
+            } else {
+                $('myTicketsNotes').style.display = 'none';
+            }
+        });
+
+        db.ref('settings/bankTransferInfo').on('value', snap => {
+            const info = snap.val() || {};
+            const bankNameInput = info.bankName || '';
+            const bankCode = getBankCodeFromName(bankNameInput);
+            bankInfo = {
+                accountNumber: info.accountNumber || '',
+                bankCode: bankCode,
+                accountName: info.accountName || '',
+                transferContentPrefix: info.transferContentPrefix || 'BLOOMING',
+                bankName: bankNameInput
+            };
+            $('bankName').textContent = info.accountName || 'N/A';
+            $('bankNumber').textContent = info.accountNumber || 'N/A';
+            $('bankBank').textContent = bankNameInput || 'N/A';
+            updateBookingTotal();
+            if (info.accountNumber && bankCode !== info.bankCode) {
+                db.ref('settings/bankTransferInfo/bankCode').set(bankCode);
+            }
+        });
+
+        db.ref('settings/ticketCodes').on('value', snap => {
+            totalTicketPool = snap.numChildren();
+            updateBookingGateStatus();
+        });
+
+        db.ref('tickets').on('value', snap => {
+            const totalSold = snap.numChildren();
+            updateBookingGateStatus(totalSold);
+        });
+
+        db.ref('settings/bookingGate').on('value', snap => {
+            const s = snap.val() || {};
+            updateBookingGateStatus();
+        });
+
+        db.ref('settings/allowProfileEdit').on('value', snap => {
+            const allow = snap.val() !== null ? snap.val() : true;
+            applyProfileLock(allow);
+        });
+    }
+
+    function updateBookingGateStatus(totalSoldOverride) {
+        db.ref('settings/bookingGate').once('value', snap => {
+            const gate = snap.val() || {};
+            if (!gate.controlMode) {
+                db.ref('settings/bookingGate').set({ controlMode: 'manual', manualStatus: 'open' });
+                return;
+            }
+
+            let open = false;
+            const now = Date.now();
+
+            if (gate.controlMode === 'timed') {
+                if (gate.openTime && gate.closeTime) {
+                    const ot = new Date(gate.openTime).getTime();
+                    const ct = new Date(gate.closeTime).getTime();
+                    if (now >= ot && now < ct) open = true;
+                }
+            } else if (gate.controlMode === 'manual') {
+                open = gate.manualStatus === 'open';
+            } else {
+                open = true;
+            }
+
+            db.ref('tickets').once('value', tSnap => {
+                const totalTickets = tSnap.numChildren();
+                if (totalTicketPool === 0) {
+                    open = false;
+                } else if (totalTickets >= totalTicketPool) {
+                    open = false;
+                }
+
+                const closedMsg = $('bookingClosedMsg');
+                const submitBtn = $('bookingSubmitBtn');
+                if (open) {
+                    closedMsg.classList.remove('show');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ';
+                } else {
+                    closedMsg.classList.add('show');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-lock mr-2"></i> ĐÃ ĐÓNG';
+                }
+                bookingGateOpen = open;
+            });
+        });
+    }
+
+    function applyProfileLock(allow) {
+        const fields = ['pName', 'pPhone', 'pEmail', 'pOldPw', 'pNewPw', 'pConfirmPw'];
+        fields.forEach(id => {
+            const el = $(id);
+            if (el) {
+                if (!allow) {
+                    el.setAttribute('readonly', 'readonly');
+                    el.style.opacity = '0.3';
+                } else {
+                    el.removeAttribute('readonly');
+                    el.style.opacity = '1';
+                }
+            }
+        });
+        const btn = $('profileSubmitBtn');
+        if (btn) {
+            if (!allow) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-lock mr-2"></i> CHỨC NĂNG BỊ KHÓA';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI';
+            }
+        }
+    }
+
+    // ─── VIETQR ──────────────────────────────────────────────
+    function generateVietQR(amount, content) {
+        if (!bankInfo.accountNumber || !bankInfo.bankCode) return null;
+        const acc = bankInfo.accountNumber;
+        const bank = bankInfo.bankCode;
+        const amt = amount;
+        const des = encodeURIComponent(content);
+        const holder = encodeURIComponent(bankInfo.accountName || '');
+        return `https://vietqr.app/img?acc=${acc}&bank=${bank}&amount=${amt}&des=${des}&template=compact&showinfo=true&fullacc=true&holder=${holder}`;
+    }
+
+    function updateVietQR() {
+        const qty = parseInt($('bQty').value) || 1;
+        const amount = qty * ticketPrice;
+        let content = bankInfo.transferContentPrefix || 'BLOOMING';
+        if (currentUser && currentUser.phone) {
+            const clean = currentUser.phone.replace(/\D/g, '');
+            content += clean;
+        } else {
+            content += 'USER';
+        }
+        content += 'x' + qty;
+
+        const qrUrl = generateVietQR(amount, content);
+        const qrImg = $('vietQrImg');
+        const downloadBtn = $('downloadVietQrBtn');
+        if (qrUrl) {
+            qrImg.src = qrUrl;
+            qrImg.style.display = 'block';
+            downloadBtn.style.display = 'inline-flex';
+            $('bTransferContent').textContent = content;
+        } else {
+            qrImg.style.display = 'none';
+            downloadBtn.style.display = 'none';
+            $('bTransferContent').textContent = 'Chưa có thông tin ngân hàng';
+        }
+    }
+
+    // ─── BOOKING ──────────────────────────────────────────────
+    function updateBookingTotal() {
+        const qty = parseInt($('bQty').value) || 1;
+        const amount = qty * ticketPrice;
+        $('bTotal').textContent = amount.toLocaleString('vi-VN') + 'đ';
+        updateVietQR();
+    }
+
+    function updateBookingForm() {
+        if (currentUser) {
+            $('bName').value = currentUser.name || '';
+            $('bPhone').value = currentUser.phone || '';
+            $('bEmail').value = currentUser.email || '';
+        } else {
+            $('bName').value = '';
+            $('bPhone').value = '';
+            $('bEmail').value = '';
+        }
+        updateBookingTotal();
+    }
+
+    async function handleBookingSubmit(e) {
+        e.preventDefault();
+        if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000);
+            openAuthModal('login'); return; }
+        if (!bookingGateOpen) {
+            showToast('Cổng đặt vé đã đóng.', 'error', 2000);
+            return;
+        }
+        const name = $('bName').value.trim();
+        const phone = $('bPhone').value.trim();
+        const email = currentUser.email || '';
+        const qty = parseInt($('bQty').value) || 1;
+        const msg = $('bMsg');
+        const btn = $('bookingSubmitBtn');
+
+        if (!name || !phone || qty < 1) {
+            msg.textContent = 'Vui lòng điền đầy đủ thông tin.';
+            msg.className = 'msg-box show error';
+            return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang xử lý...';
+        msg.classList.remove('show');
+
+        try {
+            const [poolSnap, existSnap] = await Promise.all([
+                db.ref('settings/ticketCodes').once('value'),
+                db.ref('tickets').once('value')
+            ]);
+            const totalPool = poolSnap.numChildren();
+            const totalExist = existSnap.numChildren();
+            if (totalPool === 0 || totalExist + qty > totalPool) {
+                await db.ref('settings/bookingGate').update({ controlMode: 'manual', manualStatus: 'closed' });
+                msg.textContent = 'Đã hết vé! Cổng đóng tự động.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            const now = new Date().toISOString();
+            const updates = {};
+            for (let i = 0; i < qty; i++) {
+                const ref = db.ref('tickets').push();
+                updates['/tickets/' + ref.key] = {
+                    ticketType: 'online',
+                    assignedCode: null,
+                    name,
+                    phone,
+                    email,
+                    uid: currentUser.uid,
+                    checkedIn: false,
+                    paid: false,
+                    paymentMethod: 'bank_transfer',
+                    createdAt: now,
+                    activityLog: [
+                        { type: 'created', timestamp: now, description: 'Vé được tạo bởi khách hàng.' },
+                        { type: 'payment_pending', timestamp: now, description: 'Chờ xác nhận chuyển khoản.' }
+                    ]
+                };
+            }
+            if (totalExist + qty >= totalPool) {
+                updates['/settings/bookingGate/controlMode'] = 'manual';
+                updates['/settings/bookingGate/manualStatus'] = 'closed';
+            }
+            await db.ref().update(updates);
+            msg.textContent = `Đặt thành công ${qty} vé! Vui lòng chuyển khoản theo hướng dẫn.`;
+            msg.className = 'msg-box show success';
+            $('bQty').value = 1;
+            updateBookingTotal();
+            loadMyTickets();
+            showToast(`Đặt thành công ${qty} vé!`, 'success', 2000);
+            setTimeout(() => switchTab('my-tickets'), 1500);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ';
+        }
+    }
+
+    // ─── MY TICKETS ──────────────────────────────────────────
+    async function loadMyTickets() {
+        if (!currentUser) return;
+        const container = $('ticketsGrid');
+        const noMsg = $('noTicketsMsg');
+        const stats = $('ticketStats');
+        const pdfBtn = $('pdfDownloadBtn');
+
+        try {
+            const snap = await db.ref('tickets').once('value');
+            const list = [];
+            snap.forEach(child => {
+                const t = child.val();
+                if (t.uid && t.uid.toString() === currentUser.uid.toString()) {
+                    list.push({ id: child.key, ...t });
+                }
+            });
+            userTickets = list;
+            userTickets.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const total = userTickets.length;
+            const paid = userTickets.filter(t => t.paid).length;
+            const pending = userTickets.filter(t => !t.paid).length;
+            const checked = userTickets.filter(t => t.checkedIn).length;
+
+            $('sTotal').textContent = total;
+            $('sPaid').textContent = paid;
+            $('sBadge').textContent = total;
+
+            $('statTotal').textContent = total;
+            $('statPaid').textContent = paid;
+            $('statPending').textContent = pending;
+            $('statChecked').textContent = checked;
+
+            if (total > 0) {
+                stats.classList.add('show');
+                pdfBtn.style.display = 'inline-block';
+                noMsg.style.display = 'none';
+            } else {
+                stats.classList.remove('show');
+                pdfBtn.style.display = 'none';
+                noMsg.style.display = 'block';
+            }
+
+            container.innerHTML = '';
+            for (const ticket of userTickets) {
+                const card = await createTicketCard(ticket);
+                container.appendChild(card);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('Lỗi tải vé: ' + e.message, 'error', 2000);
+        }
+    }
+
+    async function createTicketCard(ticket) {
+        const card = document.createElement('div');
+        card.className = 'ticket-card';
+
+        let statusClass = 'pending',
+            statusText = 'Chờ thanh toán';
+        if (ticket.paid) { statusClass = 'paid';
+            statusText = 'Đã thanh toán'; }
+        if (ticket.checkedIn) { statusClass = 'completed';
+            statusText = 'Đã check-in'; }
+
+        let qrHtml = '';
+        if (ticket.paid && ticket.assignedCode) {
+            try {
+                const dataUrl = await new Promise((res, rej) => {
+                    QRCode.toDataURL(ticket.assignedCode, { errorCorrectionLevel: 'H', width: 300,
+                        margin: 2, color: { dark: '#0b1628', light: '#ffffff' } }, (err, url) => {
+                        if (err) rej(err);
+                        else res(url);
+                    });
+                });
+                qrHtml =
+                    `<img src="${dataUrl}" alt="QR" style="width:100%;height:100%;object-fit:contain;border-radius:8px;background:#fff;padding:4px;" />`;
+            } catch (e) {
+                qrHtml =
+                    `<div style="color:rgba(255,255,255,0.06);font-size:0.65rem;text-align:center;"><i class="fas fa-exclamation-triangle"></i> Lỗi QR</div>`;
+            }
+        } else if (ticket.paid && !ticket.assignedCode) {
+            qrHtml =
+                `<div style="color:rgba(255,255,255,0.06);font-size:0.65rem;text-align:center;"><i class="fas fa-hourglass-half" style="font-size:1.4rem;display:block;margin-bottom:4px;"></i>BTC chưa gán mã</div>`;
+        } else {
+            qrHtml =
+                `<div style="color:rgba(255,255,255,0.04);font-size:0.65rem;text-align:center;"><i class="fas fa-lock" style="font-size:1.4rem;display:block;margin-bottom:4px;"></i>Chờ thanh toán</div>`;
+        }
+
+        card.innerHTML = `
+            <div class="status ${statusClass}">${statusText}</div>
+            <div class="qr-area">${qrHtml}</div>
+            <div class="code">${ticket.assignedCode || 'Chưa có mã'}</div>
+            <div class="info-grid">
+                <div><div class="lbl">Họ tên</div><div class="val">${ticket.name}</div></div>
+                <div><div class="lbl">SĐT</div><div class="val">${ticket.phone}</div></div>
+                <div><div class="lbl">Email</div><div class="val">${ticket.email || 'Chưa có'}</div></div>
+                <div><div class="lbl">Ngày đặt</div><div class="val">${new Date(ticket.createdAt).toLocaleDateString('vi-VN')}</div></div>
+                <div><div class="lbl">Thành tiền</div><div class="val">${ticketPrice.toLocaleString('vi-VN')}đ</div></div>
+                <div><div class="lbl">Trạng thái</div><div class="val">${statusText}</div></div>
+            </div>
+            <div class="actions">
+                <button class="edit-btn" onclick="openEditTicket('${ticket.id}')"><i class="fas fa-edit mr-1"></i> Sửa</button>
+                <button class="transfer-btn" onclick="openTransfer('${ticket.id}')"><i class="fas fa-exchange-alt mr-1"></i> Chuyển</button>
+            </div>
+        `;
+        return card;
+    }
+
+    // ─── EDIT TICKET ──────────────────────────────────────────
+    async function handleEditTicket(e) {
+        e.preventDefault();
+        const id = $('editTicketId').value;
+        const name = $('editTicketName').value.trim();
+        const phone = $('editTicketPhone').value.trim();
+        const msg = $('editTicketMsg');
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (!name || !phone) {
+            msg.textContent = 'Vui lòng điền đầy đủ.';
+            msg.className = 'msg-box show error';
+            return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang lưu...';
+        msg.classList.remove('show');
+        try {
+            const ref = db.ref('tickets/' + id);
+            const snap = await ref.once('value');
+            const old = snap.val();
+            if (!old || (currentUser && old.uid !== currentUser.uid)) {
+                msg.textContent = 'Bạn không có quyền sửa vé này.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            await ref.update({ name, phone });
+            const log = old.activityLog || [];
+            await db.ref('tickets/' + id + '/activityLog').set([...log, { type: 'updated_by_user',
+                timestamp: new Date().toISOString(), description: 'Cập nhật thông tin vé.' }]);
+            msg.textContent = 'Cập nhật thành công!';
+            msg.className = 'msg-box show success';
+            loadMyTickets();
+            showToast('Cập nhật vé thành công!', 'success', 2000);
+            setTimeout(() => closeEditTicketModal(), 1000);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save mr-2"></i> Lưu thay đổi';
+        }
+    }
+
+    // ─── TRANSFER ────────────────────────────────────────────
+    async function handleTransfer(e) {
+        e.preventDefault();
+        const id = $('transferId').value;
+        const email = $('transferEmail').value.trim();
+        const phone = $('transferPhone').value.trim();
+        const msg = $('transferMsg');
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (!email || !phone) {
+            msg.textContent = 'Vui lòng nhập đầy đủ.';
+            msg.className = 'msg-box show error';
+            return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang chuyển...';
+        msg.classList.remove('show');
+        try {
+            const snap = await db.ref('users').orderByChild('email').equalTo(email).once('value');
+            let recipient = null,
+                recipientUid = null;
+            snap.forEach(child => {
+                const d = child.val();
+                if (d.phone === phone) { recipient = d;
+                    recipientUid = child.key; return true; }
+            });
+            if (!recipient) {
+                msg.textContent = 'Không tìm thấy tài khoản người nhận.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            if (currentUser && recipientUid === currentUser.uid) {
+                msg.textContent = 'Không thể chuyển cho chính bạn.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            const ref = db.ref('tickets/' + id);
+            const oldSnap = await ref.once('value');
+            const old = oldSnap.val();
+            if (!old || (currentUser && old.uid !== currentUser.uid)) {
+                msg.textContent = 'Bạn không có quyền chuyển vé này.';
+                msg.className = 'msg-box show error';
+                return;
+            }
+            const now = new Date().toISOString();
+            const log = old.activityLog || [];
+            await ref.update({
+                uid: recipientUid,
+                name: recipient.name,
+                phone: recipient.phone,
+                email: recipient.email,
+                activityLog: [...log, { type: 'transferred', timestamp: now,
+                    description: `Chuyển từ ${currentUser.email || 'user'} sang ${recipient.email}` }]
+            });
+            msg.textContent = `Chuyển thành công cho ${recipient.name}!`;
+            msg.className = 'msg-box show success';
+            loadMyTickets();
+            showToast(`Vé đã chuyển cho ${recipient.name}`, 'success', 2000);
+            setTimeout(() => closeTransferModal(), 1200);
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-exchange-alt mr-2"></i> Xác nhận chuyển';
+        }
+    }
+
+    // ─── PROFILE ─────────────────────────────────────────────
+    function loadProfile() {
+        if (!currentUser) return;
+        $('pName').value = currentUser.name || '';
+        $('pPhone').value = currentUser.phone || '';
+        $('pEmail').value = currentUser.email || '';
+        $('pOldPw').value = '';
+        $('pNewPw').value = '';
+        $('pConfirmPw').value = '';
+        $('profileName').textContent = currentUser.name || 'Người dùng';
+        $('profileEmail').textContent = currentUser.email || 'email@example.com';
+        $('profilePhone').textContent = currentUser.phone || 'Chưa có SĐT';
+        $('profileAvatar').textContent = (currentUser.name || 'U').split(' ').map(n => n[0]).join('').toUpperCase()
+            .substring(0, 2);
+        $('pMsg').classList.remove('show');
+    }
+
+    async function handleProfileUpdate(e) {
+        e.preventDefault();
+        if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000); return; }
+        const uid = currentUser.uid;
+        const name = $('pName').value.trim();
+        const phone = $('pPhone').value.trim();
+        const email = $('pEmail').value.trim();
+        const oldPw = $('pOldPw').value;
+        const newPw = $('pNewPw').value;
+        const confirmPw = $('pConfirmPw').value;
+        const msg = $('pMsg');
+        const btn = $('profileSubmitBtn');
+        msg.classList.remove('show');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang lưu...';
+
+        try {
+            const ref = db.ref('users/' + uid);
+            const snap = await ref.once('value');
+            const data = snap.val();
+            if (!data) throw new Error('Không tìm thấy người dùng.');
+            const updates = {};
+            if (name !== data.name) updates.name = name;
+            if (phone !== data.phone) updates.phone = phone;
+            if (email !== (data.email || '')) {
+                const exist = await db.ref('users').orderByChild('email').equalTo(email).once('value');
+                let conflict = false;
+                exist.forEach(child => { if (child.key !== uid) conflict = true; });
+                if (conflict) {
+                    msg.textContent = 'Email đã được sử dụng.';
+                    msg.className = 'msg-box show error';
+                    return;
+                }
+                updates.email = email;
+            }
+            if (oldPw || newPw || confirmPw) {
+                if (data.password !== oldPw) {
+                    msg.textContent = 'Mật khẩu cũ không đúng.';
+                    msg.className = 'msg-box show error';
+                    return;
+                }
+                if (newPw !== confirmPw) {
+                    msg.textContent = 'Mật khẩu mới không khớp.';
+                    msg.className = 'msg-box show error';
+                    return;
+                }
+                if (newPw.length < 6) {
+                    msg.textContent = 'Mật khẩu mới tối thiểu 6 ký tự.';
+                    msg.className = 'msg-box show error';
+                    return;
+                }
+                updates.password = newPw;
+            }
+            if (Object.keys(updates).length > 0) {
+                await ref.update(updates);
+                currentUser = { ...currentUser, ...updates };
+                localStorage.setItem('blooming_user', JSON.stringify(currentUser));
+                if (updates.email) {
+                    const tix = await db.ref('tickets').orderByChild('uid').equalTo(uid).once('value');
+                    const tup = {};
+                    tix.forEach(child => { tup['/tickets/' + child.key + '/email'] = updates.email; });
+                    if (Object.keys(tup).length > 0) await db.ref().update(tup);
+                }
+                msg.textContent = 'Cập nhật thành công!';
+                msg.className = 'msg-box show success';
+                loadProfile();
+                applyUserUI();
+                showToast('Thông tin đã cập nhật!', 'success', 2000);
+            } else {
+                msg.textContent = 'Không có thay đổi.';
+                msg.className = 'msg-box show success';
+            }
+        } catch (err) {
+            msg.textContent = 'Lỗi: ' + err.message;
+            msg.className = 'msg-box show error';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI';
+        }
+    }
+
+    // ─── EXPERIENCE ──────────────────────────────────────────
+    async function loadExperience() {
+        const embed = $('expEmbed');
+        try {
+            const snap = await db.ref('settings/formUrl').once('value');
+            const url = snap.val();
+            if (url && url.trim()) {
+                embed.innerHTML =
+                    `<iframe src="${url}" frameborder="0" allowfullscreen></iframe>`;
+            } else {
+                embed.innerHTML =
+                    `<div style="text-align:center;padding:50px 20px;color:rgba(255,255,255,0.04);"><i class="fas fa-exclamation-circle" style="font-size:2.4rem;display:block;margin-bottom:8px;"></i><p>Chưa có biểu mẫu nào.</p></div>`;
+            }
+        } catch (e) {
+            embed.innerHTML =
+                `<div style="text-align:center;padding:40px 20px;color:rgba(255,255,255,0.04);"><i class="fas fa-exclamation-triangle" style="font-size:2rem;display:block;margin-bottom:8px;"></i><p>Lỗi tải biểu mẫu</p><button onclick="loadExperience()" style="margin-top:8px;background:var(--glass);border:1px solid var(--glass-border);color:rgba(255,255,255,0.15);padding:8px 20px;border-radius:30px;cursor:pointer;">Thử lại</button></div>`;
+        }
+    }
+
+    // ─── PDF ──────────────────────────────────────────────────
+    async function downloadPdf() {
+        if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000); return; }
+        const paid = userTickets.filter(t => t.paid);
+        if (paid.length === 0) { showToast('Không có vé đã thanh toán.', 'warning', 2000); return; }
+        const filename = currentUser.email ? `Ve_BLOOMING_${currentUser.email.split('@')[0]}` : 'Ve_BLOOMING';
+        await generatePdf(paid, filename);
+    }
+
+    async function generatePdf(tickets, filename) {
+        const template = $('pdfTemplate');
+        const list = $('pdfTicketList');
+        list.innerHTML = '';
+
+        $('pdfEventDate').textContent = eventInfo.dateTime || 'Đang tải...';
+        $('pdfEventLocation').textContent = eventInfo.location || 'Đang tải...';
+
+        for (const t of tickets) {
+            let qrDataUrl = '';
+            if (t.assignedCode) {
+                try {
+                    qrDataUrl = await new Promise((res, rej) => {
+                        QRCode.toDataURL(t.assignedCode, { errorCorrectionLevel: 'H', width: 400,
+                            margin: 2, color: { dark: '#0b1628', light: '#ffffff' } }, (err, url) => {
+                            if (err) rej(err);
+                            else res(url);
+                        });
+                    });
+                } catch (e) { qrDataUrl = ''; }
+            }
+
+            const div = document.createElement('div');
+            div.className = 'pdf-ticket';
+            div.innerHTML = `
+                <div class="row">
+                    <div class="info">
+                        <h4>${t.assignedCode || 'Chưa có mã'}</h4>
+                        <p><strong>Họ tên:</strong> ${t.name}</p>
+                        <p><strong>Email:</strong> ${t.email || ''}</p>
+                        <p><strong>SĐT:</strong> ${t.phone}</p>
+                        <p><strong>Thành tiền:</strong> ${ticketPrice.toLocaleString('vi-VN')}đ</p>
+                        <p><strong>Check-in:</strong> ${t.checkedIn ? '✅ Đã check-in' : '⏳ Chưa check-in'}</p>
+                    </div>
+                    <div class="qr">
+                        ${qrDataUrl ? `<img src="${qrDataUrl}" alt="QR" />` : `<div style="width:110px;height:110px;border-radius:10px;border:2px dashed rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.04);font-size:0.6rem;">Chưa có QR</div>`}
+                        <div class="qr-label">SCAN QR</div>
+                    </div>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+
+        template.style.display = 'block';
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
+
+        try {
+            const canvas = await html2canvas(template, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+            const imgData = canvas.toDataURL('image/png');
+            const imgW = 210;
+            const imgH = canvas.height * imgW / canvas.width;
+            const pageH = 297;
+            const marginBottom = 30;
+
+            let heightLeft = imgH;
+            let pos = 0;
+            const totalPages = Math.ceil(imgH / (pageH - marginBottom));
+
+            for (let p = 0; p < totalPages; p++) {
+                if (p > 0) doc.addPage();
+                const yPos = -pos;
+                doc.addImage(imgData, 'PNG', 0, yPos, imgW, imgH);
+                pos += (pageH - marginBottom);
+                heightLeft -= (pageH - marginBottom);
+            }
+
+            doc.save(`${filename}.pdf`);
+            template.style.display = 'none';
+            showToast('PDF đã tải xuống!', 'success', 2000);
+        } catch (err) {
+            console.error(err);
+            template.style.display = 'none';
+            showToast('Lỗi tạo PDF: ' + err.message, 'error', 2000);
+        }
+    }
+
+    // ─── QR ACTIONS ──────────────────────────────────────────
+    function setupQrActions() {
+        const downloadBtn = $('downloadVietQrBtn');
+        downloadBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const url = $('vietQrImg').src;
+            if (!url || url === '') {
+                showToast('Chưa có mã QR để tải.', 'warning', 2000);
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'VietQR_BLOOMING.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Đang tải mã QR...', 'success', 2000);
+        });
+
+        const copyBtn = $('copyTransferBtn');
+        copyBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const content = $('bTransferContent').textContent;
+            if (!content || content === 'Chưa có thông tin ngân hàng' || content === 'Đang tải...') {
+                showToast('Chưa có nội dung để sao chép.', 'warning', 2000);
+                return;
+            }
+            navigator.clipboard.writeText(content).then(() => {
+                this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
+                this.classList.add('copied');
+                showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
+                    this.classList.remove('copied');
+                }, 2500);
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = content;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
+                this.classList.add('copied');
+                showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
+                    this.classList.remove('copied');
+                }, 2500);
+            });
+        });
+    }
+
+    // ─── EVENT BINDINGS ──────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function() {
+        loadFavicon();
+
+        $('loginForm').addEventListener('submit', handleLogin);
+        $('registerForm').addEventListener('submit', handleRegister);
+        $('forgotForm').addEventListener('submit', handleForgotPassword);
+
+        $('bQty').addEventListener('input', updateBookingTotal);
+        $('qtyDec').addEventListener('click', () => {
+            let v = parseInt($('bQty').value) || 1;
+            if (v > 1) { $('bQty').value = v - 1;
+                updateBookingTotal(); }
+        });
+        $('qtyInc').addEventListener('click', () => {
+            let v = parseInt($('bQty').value) || 1;
+            if (v < maxQty) { $('bQty').value = v + 1;
+                updateBookingTotal(); }
+        });
+        $('bookingForm').addEventListener('submit', handleBookingSubmit);
+
+        $('profileForm').addEventListener('submit', handleProfileUpdate);
+        $('editTicketForm').addEventListener('submit', handleEditTicket);
+        $('transferForm').addEventListener('submit', handleTransfer);
+        $('pdfDownloadBtn').addEventListener('click', downloadPdf);
+
+        setupQrActions();
+
+        overlay.addEventListener('click', toggleSidebar);
+
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('open');
+                    if (this.id === 'qrScannerModal') closeQrScannerAndReset();
+                    if (this.id === 'qrConfirmModal') closeQrConfirmModal();
+                    if (this.id === 'authModal') closeAuthModal();
+                    if (this.id === 'forgotModal') closeForgotPasswordModal();
+                    if (this.id === 'editTicketModal') closeEditTicketModal();
+                    if (this.id === 'transferModal') closeTransferModal();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
+                if (sidebar.classList.contains('open')) toggleSidebar();
+            }
+        });
+
+        loadSettings();
+        const hasSession = checkSession();
+        if (hasSession) applyUserUI();
+        else applyGuestUI();
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+    });
+</script>
+</body>
+</html>
