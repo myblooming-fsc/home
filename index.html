@@ -34,6 +34,9 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
+            font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+            background: #080e1a;
+            color: #fff;
         }
         :root {
             --gold: #c9a84c;
@@ -42,23 +45,11 @@
             --gold-glow: rgba(201, 168, 76, 0.3);
             --deep: #080e1a;
             --deep-light: #121f38;
-            --purple: #7c3aed;
-            --pink: #ec4899;
-            --cyan: #06b6d4;
-            --emerald: #10b981;
-            --rose: #f43f5e;
-            --amber: #f59e0b;
-            --indigo: #4f46e5;
-            --slate: #64748b;
-            --white: #ffffff;
             --glass: rgba(255, 255, 255, 0.04);
             --glass-border: rgba(255, 255, 255, 0.06);
             --shadow-gold: 0 8px 32px rgba(201, 168, 76, 0.15);
-        }
-        body {
-            background: var(--deep);
-            color: #fff;
-            font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+            --rose: #f43f5e;
+            --sidebar-width: 280px;
         }
         ::-webkit-scrollbar {
             width: 5px;
@@ -71,21 +62,290 @@
             border-radius: 10px;
         }
 
-        /* ===== INTRO ===== */
+        /* ===== LAYOUT CHÍNH ===== */
+        #app {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== SIDEBAR ===== */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            flex-shrink: 0;
+            background: rgba(8, 14, 26, 0.97);
+            backdrop-filter: blur(24px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 50;
+            transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            transform: translateX(0);
+        }
+        #sidebar .sidebar-inner {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px 16px 100px;
+        }
+        #sidebar .sidebar-footer {
+            flex-shrink: 0;
+            padding: 14px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.65rem;
+            background: rgba(8, 14, 26, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Mobile: sidebar ẩn */
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                transform: translateX(-100%);
+                z-index: 60;
+                border-right: 1px solid var(--glass-border);
+                box-shadow: 6px 0 48px rgba(0, 0, 0, 0.6);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            #sidebarOverlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 55;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(6px);
+            }
+            #sidebarOverlay.show {
+                display: block;
+            }
+        }
+        @media (min-width: 769px) {
+            #sidebarOverlay {
+                display: none !important;
+            }
+        }
+
+        /* ===== MAIN ===== */
+        #mainContent {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--deep);
+            min-width: 0;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(8, 14, 26, 0.88);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            min-height: 60px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .topbar .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .topbar .left .menu-btn {
+            background: var(--glass);
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .topbar .left .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        @media (min-width: 769px) {
+            .topbar .left .menu-btn {
+                display: none !important;
+            }
+        }
+        .topbar .left .brand {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .topbar .left .brand span {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .topbar .event-info {
+            display: flex;
+            gap: 18px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .topbar .event-info i {
+            color: var(--gold);
+            margin-right: 5px;
+            opacity: 0.8;
+        }
+        .topbar .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .topbar .user-area .avatar-sm {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .topbar .user-area .uname {
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: none;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        @media (min-width: 769px) {
+            .topbar .user-area .uname {
+                display: inline;
+            }
+        }
+        .topbar .user-area .logout-btn {
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: color 0.25s;
+            font-size: 0.95rem;
+            background: none;
+            border: none;
+            padding: 4px 8px;
+        }
+        .topbar .user-area .logout-btn:hover {
+            color: var(--rose);
+        }
+        .topbar .auth-btns {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .topbar .auth-btns button {
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .topbar .auth-btns .login-btn {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+        }
+        .topbar .auth-btns .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(201, 168, 76, 0.2);
+        }
+        .topbar .auth-btns .register-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .topbar .auth-btns .register-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        @media (max-width: 768px) {
+            .topbar .event-info {
+                display: none;
+            }
+            .topbar .left .brand {
+                font-size: 0.95rem;
+            }
+            .topbar .auth-btns button {
+                padding: 4px 12px;
+                font-size: 0.65rem;
+            }
+            .topbar {
+                padding: 8px 12px;
+            }
+        }
+
+        /* ===== PAGE CONTAINER ===== */
+        #pageContainer {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--deep);
+            min-height: 0;
+        }
+        .page-wrap {
+            padding: 20px 24px;
+            width: 100%;
+            min-height: 100%;
+        }
+        @media (max-width: 768px) {
+            .page-wrap {
+                padding: 14px 16px;
+            }
+        }
+
+        /* ===== INTRO PAGE (overlay) ===== */
         #introPage {
             position: fixed;
             inset: 0;
-            z-index: 10;
+            z-index: 100;
             display: flex;
             align-items: center;
             justify-content: center;
             background: radial-gradient(ellipse at 30% 20%, #1a2d4a 0%, #0b1628 50%, #1a0f2a 100%);
-            transition: opacity 0.9s ease, transform 0.9s ease;
+            transition: opacity 0.8s ease, transform 0.8s ease;
             overflow: hidden;
+            pointer-events: auto;
         }
         #introPage.hidden {
             opacity: 0;
-            transform: scale(1.06);
+            transform: scale(1.05);
             pointer-events: none;
         }
         .intro-bg {
@@ -145,7 +405,6 @@
                 transform: translate(40px, -50px) scale(1.1);
             }
         }
-
         .intro-content {
             position: relative;
             z-index: 2;
@@ -153,12 +412,6 @@
             max-width: 1000px;
             padding: 20px;
             animation: fadeUp 1.2s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        @media (min-width:769px) {
-            .intro-content {
-                padding-left: 290px;
-                padding-right: 20px;
-            }
         }
         @keyframes fadeUp {
             0% {
@@ -237,18 +490,6 @@
             position: relative;
             overflow: hidden;
         }
-        .intro-grid .item::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 18px;
-            background: linear-gradient(135deg, rgba(201, 168, 76, 0.05), transparent);
-            opacity: 0;
-            transition: opacity 0.4s;
-        }
-        .intro-grid .item:hover::after {
-            opacity: 1;
-        }
         .intro-grid .item:hover {
             transform: translateY(-8px);
             border-color: rgba(201, 168, 76, 0.2);
@@ -262,24 +503,18 @@
             background-clip: text;
             display: block;
             margin-bottom: 4px;
-            position: relative;
-            z-index: 1;
         }
         .intro-grid .item .label {
             font-size: 0.6rem;
             text-transform: uppercase;
             letter-spacing: 0.12em;
             color: rgba(255, 255, 255, 0.6);
-            position: relative;
-            z-index: 1;
         }
         .intro-grid .item .value {
             font-size: 0.9rem;
             font-weight: 600;
             color: #fff;
             margin-top: 2px;
-            position: relative;
-            z-index: 1;
         }
         .intro-actions {
             display: flex;
@@ -327,7 +562,7 @@
             transform: translateY(-4px);
             border-color: rgba(255, 255, 255, 0.15);
         }
-        @media (max-width:768px) {
+        @media (max-width: 768px) {
             .intro-content h1 {
                 font-size: 2.8rem;
             }
@@ -361,62 +596,7 @@
             }
         }
 
-        /* ===== SIDEBAR ===== */
-        #sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            height: 100vh;
-            width: 280px;
-            z-index: 50;
-            background: rgba(8, 14, 26, 0.97);
-            backdrop-filter: blur(24px);
-            overflow-y: auto;
-            overflow-x: hidden;
-            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-            box-shadow: 6px 0 48px rgba(0, 0, 0, 0.6);
-            transform: translateX(-100%);
-            padding: 0;
-            border-right: 1px solid var(--glass-border);
-        }
-        #sidebar.open {
-            transform: translateX(0);
-        }
-
-        /* Desktop: sidebar always visible */
-        @media (min-width:769px) {
-            #sidebar {
-                transform: translateX(0) !important;
-                z-index: 40;
-            }
-            #sidebarOverlay {
-                display: none !important;
-            }
-            .topbar .left .menu-btn {
-                display: none !important;
-            }
-            #mainContent {
-                margin-left: 280px;
-                width: calc(100% - 280px);
-            }
-            .topbar .left .brand {
-                margin-left: 0;
-            }
-            .modal-overlay {
-                z-index: 100;
-            }
-            .sidebar-nav .nav-item.hidden-nav {
-                display: flex !important;
-            }
-            #introPage .intro-content {
-                padding-left: 300px;
-                padding-right: 20px;
-            }
-        }
-
-        .sidebar-inner {
-            padding: 20px 16px 100px;
-        }
+        /* ===== SIDEBAR BRAND ===== */
         .sidebar-brand {
             display: flex;
             align-items: center;
@@ -462,7 +642,7 @@
         .sidebar-brand .close-btn:hover {
             color: #fff;
         }
-        @media (min-width:769px) {
+        @media (min-width: 769px) {
             .sidebar-brand .close-btn {
                 display: none !important;
             }
@@ -498,6 +678,7 @@
             transform: scale(1.02);
             box-shadow: 0 4px 24px rgba(201, 168, 76, 0.2);
         }
+
         .sidebar-user {
             background: var(--glass);
             border-radius: 16px;
@@ -609,251 +790,8 @@
         .sidebar-nav .nav-item.hidden-nav {
             display: none;
         }
-        .sidebar-footer {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 14px;
-            border-top: 1px solid var(--glass-border);
-            text-align: center;
-            color: rgba(255, 255, 255, 0.2);
-            font-size: 0.65rem;
-            background: rgba(8, 14, 26, 0.85);
-            backdrop-filter: blur(8px);
-        }
 
-        #sidebarOverlay {
-            position: fixed;
-            inset: 0;
-            z-index: 45;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(6px);
-            display: none;
-            transition: opacity 0.3s ease;
-        }
-        #sidebarOverlay.show {
-            display: block;
-        }
-        @media (min-width:769px) {
-            #sidebarOverlay {
-                display: none !important;
-            }
-        }
-
-        /* ===== MAIN ===== */
-        #mainContent {
-            position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            z-index: 5;
-            background: var(--deep);
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        @media (min-width:769px) {
-            #mainContent {
-                left: 280px;
-                width: auto;
-                right: 0;
-            }
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 20px;
-            background: rgba(8, 14, 26, 0.88);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--glass-border);
-            z-index: 6;
-            flex-shrink: 0;
-            flex-wrap: wrap;
-            gap: 8px;
-            min-height: 60px;
-        }
-        .topbar .left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
-        .topbar .left .menu-btn {
-            background: var(--glass);
-            border: none;
-            color: rgba(255, 255, 255, 0.6);
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.25s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .topbar .left .menu-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-        }
-        .topbar .left .brand {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: -0.5px;
-            white-space: nowrap;
-        }
-        .topbar .left .brand span {
-            background: linear-gradient(135deg, var(--gold-light), var(--gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .topbar .event-info {
-            display: flex;
-            gap: 18px;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.7);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .topbar .event-info i {
-            color: var(--gold);
-            margin-right: 5px;
-            opacity: 0.8;
-        }
-        .topbar .event-info span {
-            display: inline-flex;
-            align-items: center;
-        }
-        .topbar .user-area {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-        .topbar .user-area .avatar-sm {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: #0b1628;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.8rem;
-            flex-shrink: 0;
-        }
-        .topbar .user-area .uname {
-            color: rgba(255, 255, 255, 0.8);
-            font-weight: 500;
-            font-size: 0.85rem;
-            display: none;
-            max-width: 120px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .topbar .user-area .logout-btn {
-            color: rgba(255, 255, 255, 0.3);
-            cursor: pointer;
-            transition: color 0.25s;
-            font-size: 0.95rem;
-            background: none;
-            border: none;
-            padding: 4px 8px;
-        }
-        .topbar .user-area .logout-btn:hover {
-            color: var(--rose);
-        }
-        .topbar .auth-btns {
-            display: flex;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .topbar .auth-btns button {
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 0.75rem;
-            border: none;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
-        .topbar .auth-btns .login-btn {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: #0b1628;
-        }
-        .topbar .auth-btns .login-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 20px rgba(201, 168, 76, 0.2);
-        }
-        .topbar .auth-btns .register-btn {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            color: rgba(255, 255, 255, 0.7);
-        }
-        .topbar .auth-btns .register-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
-        }
-        @media (max-width:768px) {
-            .topbar .event-info {
-                display: none;
-            }
-            .topbar .left .brand {
-                font-size: 0.95rem;
-            }
-            .topbar .user-area .uname {
-                display: none;
-            }
-            .topbar .auth-btns button {
-                padding: 4px 12px;
-                font-size: 0.65rem;
-            }
-            .topbar {
-                padding: 8px 12px;
-            }
-        }
-        @media (min-width:769px) {
-            .topbar .user-area .uname {
-                display: inline;
-            }
-        }
-
-        #pageContainer {
-            flex: 1;
-            overflow-y: auto;
-            overflow-x: hidden;
-            background: var(--deep);
-            min-height: 0;
-        }
-        #pageContainer::-webkit-scrollbar {
-            width: 5px;
-        }
-        #pageContainer::-webkit-scrollbar-thumb {
-            background: rgba(201, 168, 76, 0.12);
-            border-radius: 10px;
-        }
-        .page-wrap {
-            padding: 24px 28px;
-            max-width: 1200px;
-            margin: 0 auto;
-            min-height: 100%;
-            width: 100%;
-        }
-        @media (max-width:768px) {
-            .page-wrap {
-                padding: 14px 16px;
-            }
-        }
-
+        /* ===== TABS ===== */
         .tab-content {
             display: none;
             animation: fadeSlide 0.5s cubic-bezier(0.23, 1, 0.32, 1);
@@ -875,7 +813,7 @@
         /* ===== TOAST ===== */
         #toast {
             position: fixed;
-            bottom: 10px;
+            bottom: 20px;
             right: 20px;
             padding: 16px 32px;
             border-radius: 16px;
@@ -1051,8 +989,80 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
+        .modal-box .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--shadow-gold);
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .modal-box .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
+        }
+        .modal-box .btn-gold:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .modal-box .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(201, 168, 76, 0.2);
+            color: var(--gold);
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .modal-box .btn-outline:hover {
+            background: rgba(201, 168, 76, 0.04);
+            border-color: var(--gold);
+        }
+        .msg-box {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .msg-box.show {
+            display: block;
+        }
+        .msg-box.success {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        .msg-box.error {
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+        .msg-box.warning {
+            background: rgba(251, 191, 36, 0.06);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.08);
+        }
 
-        /* ===== QR SCANNER ===== */
+        /* ===== QR READER ===== */
         #qr-reader {
             width: 100%;
             border-radius: 18px;
@@ -1072,7 +1082,7 @@
             margin-top: 12px;
         }
 
-        /* ===== BOOKING ===== */
+        /* ===== BOOKING CARD ===== */
         .booking-card {
             background: var(--glass);
             backdrop-filter: blur(16px);
@@ -1084,7 +1094,7 @@
             box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
             width: 100%;
         }
-        @media (max-width:640px) {
+        @media (max-width: 640px) {
             .booking-card {
                 padding: 20px 16px;
             }
@@ -1173,6 +1183,328 @@
             opacity: 0.2;
         }
 
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--shadow-gold);
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
+        }
+        .btn-gold:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(201, 168, 76, 0.2);
+            color: var(--gold);
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-outline:hover {
+            background: rgba(201, 168, 76, 0.04);
+            border-color: var(--gold);
+        }
+
+        .booking-closed {
+            background: rgba(239, 68, 68, 0.04);
+            border: 1px solid rgba(239, 68, 68, 0.08);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .booking-closed.show {
+            display: block;
+        }
+        .booking-closed i {
+            font-size: 2.4rem;
+            color: #f87171;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .booking-closed h4 {
+            color: #f87171;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .booking-closed p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+        .booking-change-note {
+            background: rgba(59, 130, 246, 0.04);
+            border: 1px solid rgba(59, 130, 246, 0.06);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: -4px;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .booking-change-note i {
+            color: #60a5fa;
+            font-size: 0.9rem;
+        }
+        .booking-change-note .link {
+            color: var(--gold);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.2s;
+        }
+        .booking-change-note .link:hover {
+            color: var(--gold-light);
+        }
+
+        .booking-payment-warning {
+            background: rgba(251, 191, 36, 0.06);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 14px 0 10px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .booking-payment-warning i {
+            color: #fbbf24;
+            font-size: 1.1rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .booking-payment-warning strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .booking-payment-warning .highlight {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .booking-payment-warning.hidden {
+            display: none;
+        }
+
+        .total-box {
+            background: rgba(201, 168, 76, 0.04);
+            border: 1px solid rgba(201, 168, 76, 0.06);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-box .label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+        .total-box .amount {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .qty-limit-hint {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .qty-limit-hint .hl {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .booking-price-detail {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 12px;
+        }
+        .booking-price-detail .row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 2px 0;
+        }
+        .booking-price-detail .row .label {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .booking-price-detail .row .value {
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+        }
+        .booking-price-detail .row .value.discount {
+            color: #34d399;
+        }
+        .booking-price-detail .row .value.final {
+            font-weight: 700;
+            color: var(--gold-light);
+            font-size: 1rem;
+        }
+        .booking-price-detail .divider {
+            border-top: 1px solid var(--glass-border);
+            margin: 6px 0;
+        }
+        .booking-price-detail .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 2px;
+        }
+        .booking-price-detail .total-row .label {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+        }
+        .booking-price-detail .total-row .amount {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== COUPON ===== */
+        .coupon-section {
+            background: rgba(201, 168, 76, 0.03);
+            border: 1px solid rgba(201, 168, 76, 0.06);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+        .coupon-section .coupon-input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .coupon-section .coupon-input-row input {
+            flex: 1;
+            min-width: 140px;
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .coupon-section .coupon-input-row input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+        .coupon-section .coupon-input-row input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .coupon-section .coupon-input-row button {
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .coupon-section .coupon-input-row .check-btn {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+        }
+        .coupon-section .coupon-input-row .check-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+        }
+        .coupon-section .coupon-input-row .check-btn:disabled {
+            opacity: 0.3;
+            transform: none !important;
+            cursor: not-allowed;
+        }
+        .coupon-section .coupon-result {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .coupon-section .coupon-result.show {
+            display: block;
+        }
+        .coupon-section .coupon-result.valid {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.12);
+            color: #34d399;
+        }
+        .coupon-section .coupon-result.invalid {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.12);
+            color: #f87171;
+        }
+        .coupon-section .coupon-result .coupon-detail {
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .coupon-section .coupon-result .coupon-detail strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .coupon-section .coupon-remove {
+            margin-top: 6px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.2s;
+        }
+        .coupon-section .coupon-remove:hover {
+            color: var(--rose);
+        }
+        .coupon-section .coupon-remove.hidden {
+            display: none;
+        }
+
         .coupon-code-assignment {
             margin-top: 8px;
             padding: 8px 12px;
@@ -1205,6 +1537,238 @@
             border: 1px solid rgba(201, 168, 76, 0.1);
         }
 
+        .coupon-auto-assign-notice {
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.08);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .coupon-auto-assign-notice i {
+            color: #34d399;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .coupon-auto-assign-notice .highlight {
+            color: #34d399;
+            font-weight: 600;
+        }
+        .coupon-auto-assign-notice.hidden {
+            display: none;
+        }
+
+        /* ===== TICKETS ===== */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        @media (max-width: 480px) {
+            .tickets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ticket-card {
+            background: var(--glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px 18px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .ticket-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(201, 168, 76, 0.1);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+        }
+        .ticket-card .status {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .ticket-card .status.pending {
+            background: rgba(251, 191, 36, 0.08);
+            color: #fbbf24;
+        }
+        .ticket-card .status.paid {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+        }
+        .ticket-card .status.completed {
+            background: rgba(96, 165, 250, 0.08);
+            color: #60a5fa;
+        }
+        .ticket-card .qr-area {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 10px;
+            border-radius: 16px;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border: 1px solid var(--glass-border);
+        }
+        .ticket-card .qr-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #fff;
+            padding: 4px;
+        }
+        .ticket-card .qr-area .placeholder {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 2.2rem;
+        }
+        .ticket-card .code {
+            text-align: center;
+            font-family: 'Inter', monospace;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+        .ticket-card .code .no-code-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+        .ticket-card .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 14px;
+            font-size: 0.8rem;
+        }
+        .ticket-card .info-grid .lbl {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .ticket-card .info-grid .val {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            word-break: break-all;
+        }
+        .ticket-card .actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 14px;
+            flex-wrap: wrap;
+        }
+        .ticket-card .actions button {
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .ticket-card .actions .edit-btn {
+            background: var(--glass);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .ticket-card .actions .edit-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        .ticket-card .actions .transfer-btn {
+            background: rgba(201, 168, 76, 0.06);
+            color: var(--gold);
+        }
+        .ticket-card .actions .transfer-btn:hover {
+            background: rgba(201, 168, 76, 0.12);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .stats-row.show {
+            display: grid;
+        }
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .stats-row .stat-box {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+        .stats-row .stat-box .num {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+        .stats-row .stat-box .num.gold {
+            color: var(--gold);
+        }
+        .stats-row .stat-box .num.green {
+            color: #34d399;
+        }
+        .stats-row .stat-box .num.amber {
+            color: #fbbf24;
+        }
+        .stats-row .stat-box .num.blue {
+            color: #60a5fa;
+        }
+        .stats-row .stat-box .lbl {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        .no-tickets {
+            text-align: center;
+            padding: 48px 20px;
+            background: var(--glass);
+            border-radius: 24px;
+            border: 1px dashed var(--glass-border);
+        }
+        .no-tickets i {
+            font-size: 3.4rem;
+            color: rgba(255, 255, 255, 0.1);
+            display: block;
+            margin-bottom: 10px;
+        }
+        .no-tickets p {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1rem;
+        }
+
+        /* ===== BANK / PAYMENT ===== */
         .bank-box {
             background: rgba(255, 255, 255, 0.02);
             border-radius: 16px;
@@ -1366,442 +1930,166 @@
             display: none;
         }
 
-        .total-box {
-            background: rgba(201, 168, 76, 0.04);
-            border: 1px solid rgba(201, 168, 76, 0.06);
-            border-radius: 16px;
-            padding: 16px 20px;
+        #bookingPaymentScreen {
+            max-width: 580px;
+            margin: 0 auto;
+            display: none;
+            width: 100%;
+        }
+        #bookingPaymentScreen .success-icon {
+            font-size: 3.2rem;
+            color: #34d399;
+            display: block;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+        #bookingPaymentScreen .success-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+        #bookingPaymentScreen .success-sub {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+        }
+        #bookingPaymentScreen .payment-actions-row {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
         }
-        .total-box .label {
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 500;
+        #bookingPaymentScreen .payment-actions-row .btn-gold {
+            flex: 1;
+            min-width: 120px;
+            width: auto;
+            padding: 12px 18px;
+            font-size: 0.85rem;
         }
-        .total-box .amount {
-            font-size: 1.7rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--gold-light), var(--gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        #bookingPaymentScreen .payment-actions-row .btn-outline {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
         }
 
-        .btn-gold {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: #0b1628;
-            font-weight: 700;
-            padding: 14px 32px;
-            border-radius: 60px;
-            border: none;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
-            box-shadow: var(--shadow-gold);
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .btn-gold:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
-        }
-        .btn-gold:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-        .btn-outline {
-            background: transparent;
-            border: 2px solid rgba(201, 168, 76, 0.2);
-            color: var(--gold);
-            font-weight: 600;
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .btn-outline:hover {
-            background: rgba(201, 168, 76, 0.04);
-            border-color: var(--gold);
-        }
-        .msg-box {
-            padding: 12px 16px;
-            border-radius: 12px;
-            margin-top: 12px;
+        #bookingZeroSuccess {
+            max-width: 580px;
+            margin: 0 auto;
             display: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        .msg-box.show {
-            display: block;
-        }
-        .msg-box.success {
-            background: rgba(16, 185, 129, 0.08);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.1);
-        }
-        .msg-box.error {
-            background: rgba(239, 68, 68, 0.08);
-            color: #f87171;
-            border: 1px solid rgba(239, 68, 68, 0.1);
-        }
-        .msg-box.warning {
-            background: rgba(251, 191, 36, 0.06);
-            color: #fbbf24;
-            border: 1px solid rgba(251, 191, 36, 0.08);
-        }
-        .booking-closed {
-            background: rgba(239, 68, 68, 0.04);
-            border: 1px solid rgba(239, 68, 68, 0.08);
-            border-radius: 16px;
-            padding: 22px;
             text-align: center;
-            margin-bottom: 18px;
-            display: none;
+            padding: 30px 20px;
         }
-        .booking-closed.show {
-            display: block;
-        }
-        .booking-closed i {
-            font-size: 2.4rem;
-            color: #f87171;
+        #bookingZeroSuccess .success-icon {
+            font-size: 4rem;
+            color: #34d399;
             display: block;
             margin-bottom: 6px;
         }
-        .booking-closed h4 {
-            color: #f87171;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-        .booking-closed p {
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 0.85rem;
-        }
-
-        /* ===== COUPON UI ===== */
-        .coupon-section {
-            background: rgba(201, 168, 76, 0.03);
-            border: 1px solid rgba(201, 168, 76, 0.06);
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
-        }
-        .coupon-section .coupon-input-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .coupon-section .coupon-input-row input {
-            flex: 1;
-            min-width: 140px;
-            background: var(--glass);
-            border: 2px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 10px 14px;
+        #bookingZeroSuccess .success-title {
+            font-weight: 800;
+            font-size: 1.8rem;
             color: #fff;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
         }
-        .coupon-section .coupon-input-row input:focus {
-            border-color: var(--gold);
-            outline: none;
+        #bookingZeroSuccess .success-sub {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+            margin-bottom: 8px;
         }
-        .coupon-section .coupon-input-row input::placeholder {
+        #bookingZeroSuccess .success-detail {
             color: rgba(255, 255, 255, 0.3);
-        }
-        .coupon-section .coupon-input-row button {
-            padding: 10px 24px;
-            border-radius: 40px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
-        .coupon-section .coupon-input-row .check-btn {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: #0b1628;
-        }
-        .coupon-section .coupon-input-row .check-btn:hover:not(:disabled) {
-            transform: scale(1.02);
-        }
-        .coupon-section .coupon-input-row .check-btn:disabled {
-            opacity: 0.3;
-            transform: none !important;
-            cursor: not-allowed;
-        }
-        .coupon-section .coupon-result {
-            margin-top: 10px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            display: none;
             font-size: 0.85rem;
         }
-        .coupon-section .coupon-result.show {
-            display: block;
-        }
-        .coupon-section .coupon-result.valid {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.12);
-            color: #34d399;
-        }
-        .coupon-section .coupon-result.invalid {
-            background: rgba(239, 68, 68, 0.08);
-            border: 1px solid rgba(239, 68, 68, 0.12);
-            color: #f87171;
-        }
-        .coupon-section .coupon-result .coupon-detail {
-            margin-top: 4px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-        }
-        .coupon-section .coupon-result .coupon-detail strong {
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .coupon-section .coupon-result .applied-codes {
-            margin-top: 4px;
-            font-size: 0.75rem;
-            color: var(--gold-light);
-        }
-        .coupon-section .coupon-result .applied-codes span {
-            background: rgba(201, 168, 76, 0.08);
-            padding: 1px 10px;
-            border-radius: 20px;
+        #bookingZeroSuccess .spinner {
+            margin-top: 16px;
             display: inline-block;
-            margin: 2px 4px 2px 0;
-            font-family: monospace;
+            animation: spin 1s linear infinite;
+            font-size: 1.8rem;
+            color: var(--gold);
         }
-        .coupon-section .coupon-remove {
-            margin-top: 6px;
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.7rem;
-            cursor: pointer;
-            text-decoration: underline;
-            text-underline-offset: 2px;
-            transition: color 0.2s;
-        }
-        .coupon-section .coupon-remove:hover {
-            color: var(--rose);
-        }
-        .coupon-section .coupon-remove.hidden {
-            display: none;
-        }
-
-        /* ===== TICKETS ===== */
-        .tickets-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
-        @media (max-width:480px) {
-            .tickets-grid {
-                grid-template-columns: 1fr;
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
             }
         }
-        .ticket-card {
+
+        /* ===== PROFILE ===== */
+        .profile-card {
             background: var(--glass);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 20px 18px;
-            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 28px;
+            padding: 32px 34px;
+            max-width: 580px;
+            margin: 0 auto;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+            width: 100%;
         }
-        .ticket-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 20px;
-            padding: 1px;
-            background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), transparent 60%);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
+        @media (max-width: 640px) {
+            .profile-card {
+                padding: 20px 16px;
+            }
+            .profile-card .pname {
+                font-size: 1.1rem;
+            }
         }
-        .ticket-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(201, 168, 76, 0.1);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
-        }
-        .ticket-card .status {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            padding: 4px 16px;
-            border-radius: 30px;
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .ticket-card .status.pending {
-            background: rgba(251, 191, 36, 0.08);
-            color: #fbbf24;
-        }
-        .ticket-card .status.paid {
-            background: rgba(16, 185, 129, 0.08);
-            color: #34d399;
-        }
-        .ticket-card .status.completed {
-            background: rgba(96, 165, 250, 0.08);
-            color: #60a5fa;
-        }
-        .ticket-card .status.no-code {
-            background: rgba(251, 146, 60, 0.08);
-            color: #fb923c;
-        }
-        .ticket-card .qr-area {
-            width: 130px;
-            height: 130px;
-            margin: 0 auto 10px;
-            border-radius: 16px;
-            background: var(--glass);
+        .profile-card .avatar-lg {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6px;
-            border: 1px solid var(--glass-border);
+            font-size: 36px;
+            font-weight: 700;
+            color: #0b1628;
+            margin: 0 auto 10px;
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.08);
         }
-        .ticket-card .qr-area img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 10px;
-            background: #fff;
-            padding: 4px;
-        }
-        .ticket-card .qr-area .placeholder {
-            color: rgba(255, 255, 255, 0.2);
-            font-size: 2.2rem;
-        }
-        .ticket-card .code {
+        .profile-card .pname {
             text-align: center;
-            font-family: 'Inter', monospace;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-            word-break: break-all;
-        }
-        .ticket-card .code .no-code-text {
-            color: rgba(255, 255, 255, 0.4);
-            font-style: italic;
-            font-family: 'Be Vietnam Pro', sans-serif;
-            font-size: 0.75rem;
-            letter-spacing: 0.3px;
-        }
-        .ticket-card .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2px 14px;
-            font-size: 0.8rem;
-        }
-        .ticket-card .info-grid .lbl {
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .ticket-card .info-grid .val {
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 500;
-            word-break: break-all;
-        }
-        .ticket-card .actions {
-            margin-top: 14px;
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-            border-top: 1px solid var(--glass-border);
-            padding-top: 14px;
-            flex-wrap: wrap;
-        }
-        .ticket-card .actions button {
-            padding: 6px 16px;
-            border-radius: 40px;
-            font-size: 0.65rem;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
-        .ticket-card .actions .edit-btn {
-            background: var(--glass);
-            color: rgba(255, 255, 255, 0.6);
-        }
-        .ticket-card .actions .edit-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
+            font-size: 1.3rem;
+            font-weight: 700;
             color: #fff;
         }
-        .ticket-card .actions .transfer-btn {
-            background: rgba(201, 168, 76, 0.06);
-            color: var(--gold);
-        }
-        .ticket-card .actions .transfer-btn:hover {
-            background: rgba(201, 168, 76, 0.12);
-        }
-
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        .stats-row.show {
-            display: grid;
-        }
-        @media (max-width:480px) {
-            .stats-row {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-        .stats-row .stat-box {
-            background: var(--glass);
-            border-radius: 16px;
-            padding: 14px 10px;
+        .profile-card .pemail {
             text-align: center;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
         }
-        .stats-row .stat-box .num {
-            font-size: 1.7rem;
-            font-weight: 800;
+        .profile-card .input-field {
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #fff;
+            transition: all 0.3s ease;
         }
-        .stats-row .stat-box .num.gold {
-            color: var(--gold);
+        .profile-card .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
         }
-        .stats-row .stat-box .num.green {
-            color: #34d399;
+        .profile-card .input-field:read-only {
+            opacity: 0.3;
+            cursor: not-allowed;
         }
-        .stats-row .stat-box .num.amber {
-            color: #fbbf24;
+        .profile-card .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
         }
-        .stats-row .stat-box .num.blue {
-            color: #60a5fa;
-        }
-        .stats-row .stat-box .lbl {
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.4);
-            letter-spacing: 0.06em;
-            margin-top: 2px;
+        .profile-card label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 4px;
         }
 
         /* ===== INTRO TAB ===== */
@@ -1816,7 +2104,7 @@
             box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
             width: 100%;
         }
-        @media (max-width:640px) {
+        @media (max-width: 640px) {
             .intro-tab-card {
                 padding: 20px 16px;
             }
@@ -1860,7 +2148,7 @@
             color: #fff;
             margin-bottom: 2px;
         }
-        @media (max-width:640px) {
+        @media (max-width: 640px) {
             .intro-tab-card h2 {
                 font-size: 2rem;
             }
@@ -1982,7 +2270,7 @@
             color: rgba(255, 255, 255, 0.3);
             margin-top: 2px;
         }
-        @media (max-width:768px) {
+        @media (max-width: 768px) {
             .intro-action-grid {
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
@@ -1995,103 +2283,6 @@
             }
         }
 
-        /* ===== PROFILE ===== */
-        .profile-card {
-            background: var(--glass);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 32px 34px;
-            max-width: 580px;
-            margin: 0 auto;
-            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
-            width: 100%;
-        }
-        @media (max-width:640px) {
-            .profile-card {
-                padding: 20px 16px;
-            }
-            .profile-card .pname {
-                font-size: 1.1rem;
-            }
-        }
-        .profile-card .avatar-lg {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            font-weight: 700;
-            color: #0b1628;
-            margin: 0 auto 10px;
-            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.08);
-        }
-        .profile-card .pname {
-            text-align: center;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #fff;
-        }
-        .profile-card .pemail {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 0.85rem;
-        }
-        .profile-card .input-field {
-            background: var(--glass);
-            border: 2px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 12px 16px;
-            width: 100%;
-            color: #fff;
-            transition: all 0.3s ease;
-        }
-        .profile-card .input-field:focus {
-            border-color: var(--gold);
-            outline: none;
-            background: rgba(255, 255, 255, 0.06);
-        }
-        .profile-card .input-field:read-only {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-        .profile-card .input-field::placeholder {
-            color: rgba(255, 255, 255, 0.3);
-        }
-        .profile-card label {
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 500;
-            font-size: 0.8rem;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        /* ===== EXPERIENCE ===== */
-        .exp-embed {
-            background: var(--glass);
-            border-radius: 24px;
-            padding: 18px;
-            border: 1px solid var(--glass-border);
-            min-height: 460px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            width: 100%;
-        }
-        .exp-embed iframe {
-            width: 100%;
-            height: 520px;
-            border: none;
-            border-radius: 14px;
-        }
-        @media (max-width:768px) {
-            .exp-embed iframe {
-                height: 400px;
-            }
-        }
-
-        /* ===== FANPAGE ===== */
         .fanpage-embed {
             background: var(--glass);
             border-radius: 20px;
@@ -2109,7 +2300,7 @@
             border: none;
             border-radius: 12px;
         }
-        @media (max-width:768px) {
+        @media (max-width: 768px) {
             .fanpage-embed iframe {
                 height: 250px;
             }
@@ -2118,7 +2309,378 @@
             }
         }
 
-        /* ===== PDF ===== */
+        .exp-embed {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 18px;
+            border: 1px solid var(--glass-border);
+            min-height: 460px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        .exp-embed iframe {
+            width: 100%;
+            height: 520px;
+            border: none;
+            border-radius: 14px;
+        }
+        @media (max-width: 768px) {
+            .exp-embed iframe {
+                height: 400px;
+            }
+        }
+
+        #myTicketsNotes {
+            background: rgba(201, 168, 76, 0.08);
+            border: 2px solid rgba(201, 168, 76, 0.2);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            display: none;
+            box-shadow: 0 0 30px rgba(201, 168, 76, 0.04);
+        }
+        #myTicketsNotes h4 {
+            color: var(--gold);
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #myTicketsNotes h4 i {
+            font-size: 1.2rem;
+            color: var(--gold);
+        }
+        #myTicketsNotes #myTicketsNotesContent {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 4px;
+            padding-left: 4px;
+        }
+
+        /* ===== PENDING PAYMENT ===== */
+        #pendingPaymentSection {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+            display: none;
+            width: 100%;
+        }
+        #pendingPaymentSection .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        #pendingPaymentSection .section-header h3 {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #pendingPaymentSection .section-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        #pendingPaymentSection .section-actions .btn-sm {
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.08);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        #pendingPaymentSection .section-actions .btn-sm:hover {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+        }
+        #pendingPaymentSection .section-actions .btn-sm.active {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.15);
+        }
+        #pendingPaymentSection .pending-note {
+            background: rgba(251, 191, 36, 0.04);
+            border: 1px solid rgba(251, 191, 36, 0.06);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        #pendingPaymentSection .pending-note i {
+            color: #fbbf24;
+            font-size: 0.95rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        #pendingPaymentSection .pending-note strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .order-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .order-group:hover {
+            border-color: rgba(201, 168, 76, 0.1);
+        }
+        .order-group .order-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            pointer-events: none;
+        }
+        .order-group .order-header input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--gold);
+            cursor: pointer;
+            flex-shrink: 0;
+            pointer-events: auto;
+        }
+        .order-group .order-header .order-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            min-width: 140px;
+            pointer-events: none;
+        }
+        .order-group .order-header .order-time i {
+            color: var(--gold);
+            opacity: 0.7;
+            margin-right: 4px;
+        }
+        .order-group .order-header .order-summary {
+            display: flex;
+            gap: 14px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            flex-wrap: wrap;
+            pointer-events: none;
+        }
+        .order-group .order-header .order-summary span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .order-group .order-header .order-summary .count-badge {
+            background: rgba(201, 168, 76, 0.06);
+            padding: 0 10px;
+            border-radius: 20px;
+            color: var(--gold-light);
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+        .order-group .order-header .order-summary .total-amount {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .order-group .order-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--glass-border);
+            display: none;
+        }
+        .order-group .order-details.open {
+            display: block;
+        }
+        .order-group .order-details .ticket-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 0;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            flex-wrap: wrap;
+        }
+        .order-group .order-details .ticket-row .ticket-name {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            min-width: 100px;
+        }
+        .order-group .order-details .ticket-row .ticket-phone {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .order-group .order-details .ticket-row .ticket-status {
+            margin-left: auto;
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 1px 12px;
+            border-radius: 20px;
+        }
+        .order-group .order-details .ticket-row .ticket-status.paid {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+        }
+        .order-group .order-details .ticket-row .ticket-status.unpaid {
+            background: rgba(251, 191, 36, 0.08);
+            color: #fbbf24;
+        }
+        .order-group .order-details .ticket-row .ticket-price {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.65rem;
+            min-width: 60px;
+            text-align: right;
+        }
+        .order-group .order-details .toggle-details {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+            pointer-events: auto;
+        }
+        .order-group .order-details .toggle-details:hover {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .no-pending-orders {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+        }
+        .no-pending-orders i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 6px;
+            color: #34d399;
+            opacity: 0.4;
+        }
+
+        #pendingPaymentResult {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--glass-border);
+            display: none;
+        }
+        #pendingPaymentResult.show {
+            display: block;
+        }
+        #pendingPaymentResult .qr-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        #pendingPaymentResult .qr-display .qr-box {
+            flex-shrink: 0;
+            text-align: center;
+        }
+        #pendingPaymentResult .qr-display .qr-box img {
+            width: 200px;
+            height: 200px;
+            border-radius: 16px;
+            border: 2px solid rgba(201, 168, 76, 0.15);
+            padding: 6px;
+            background: #fff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        #pendingPaymentResult .qr-display .info-box {
+            flex: 1;
+            min-width: 200px;
+        }
+        #pendingPaymentResult .qr-display .info-box .label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 0.08em;
+        }
+        #pendingPaymentResult .qr-display .info-box .value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            word-break: break-all;
+            margin-bottom: 4px;
+        }
+        #pendingPaymentResult .qr-display .info-box .total-amount {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        #pendingPaymentResult .qr-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        #pendingPaymentResult .qr-actions button {
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        #pendingPaymentResult .qr-actions button:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+        #pendingPaymentResult .qr-actions .copy-btn.copied {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+        #pendingPaymentResult .order-summary-list {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        #pendingPaymentResult .order-summary-list .item {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 2px 12px;
+            border-radius: 20px;
+            margin: 2px 4px 2px 0;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* ===== PDF TEMPLATE ===== */
         #pdfTemplate {
             display: none;
             background: #fff;
@@ -2286,23 +2848,6 @@
             color: rgba(255, 255, 255, 0.2);
         }
 
-        .no-tickets {
-            text-align: center;
-            padding: 48px 20px;
-            background: var(--glass);
-            border-radius: 24px;
-            border: 1px dashed var(--glass-border);
-        }
-        .no-tickets i {
-            font-size: 3.4rem;
-            color: rgba(255, 255, 255, 0.1);
-            display: block;
-            margin-bottom: 10px;
-        }
-        .no-tickets p {
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 1rem;
-        }
         .text-gradient {
             background: linear-gradient(135deg, var(--gold-light), var(--gold));
             -webkit-background-clip: text;
@@ -2310,654 +2855,19 @@
             background-clip: text;
         }
 
-        .booking-change-note {
-            background: rgba(59, 130, 246, 0.04);
-            border: 1px solid rgba(59, 130, 246, 0.06);
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-top: -4px;
-            margin-bottom: 10px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .booking-change-note i {
-            color: #60a5fa;
-            font-size: 0.9rem;
-        }
-        .booking-change-note .link {
-            color: var(--gold);
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: underline;
-            text-underline-offset: 2px;
-            transition: color 0.2s;
-        }
-        .booking-change-note .link:hover {
-            color: var(--gold-light);
-        }
-        .booking-payment-warning {
-            background: rgba(251, 191, 36, 0.06);
-            border: 1px solid rgba(251, 191, 36, 0.1);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin: 14px 0 10px;
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.7);
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        .booking-payment-warning i {
-            color: #fbbf24;
-            font-size: 1.1rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-        .booking-payment-warning strong {
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .booking-payment-warning .highlight {
-            color: #fbbf24;
-            font-weight: 700;
-        }
-        .booking-payment-warning.hidden {
-            display: none;
-        }
-
-        .code-pending-badge {
-            display: inline-block;
-            background: rgba(251, 146, 60, 0.08);
-            color: #fb923c;
-            font-size: 0.6rem;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            font-family: 'Be Vietnam Pro', sans-serif;
-        }
-
-        .coupon-auto-assign-notice {
-            background: rgba(16, 185, 129, 0.06);
-            border: 1px solid rgba(16, 185, 129, 0.08);
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .coupon-auto-assign-notice i {
-            color: #34d399;
-            font-size: 1rem;
-            flex-shrink: 0;
-        }
-        .coupon-auto-assign-notice .highlight {
-            color: #34d399;
-            font-weight: 600;
-        }
-        .coupon-auto-assign-notice.hidden {
-            display: none;
-        }
-
-        .qty-limit-hint {
-            font-size: 0.65rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-top: 4px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .qty-limit-hint .hl {
-            color: var(--gold-light);
-            font-weight: 600;
-        }
-        .qty-limit-hint .warn {
-            color: #fb923c;
-        }
-
-        /* ===== PENDING PAYMENT SECTION ===== */
-        #pendingPaymentSection {
-            background: var(--glass);
-            border-radius: 24px;
-            padding: 20px;
-            margin-bottom: 16px;
-            border: 1px solid var(--glass-border);
-            display: none;
-            width: 100%;
-        }
-        @media (max-width:640px) {
-            #pendingPaymentSection {
-                padding: 14px 12px;
+        /* ===== RESPONSIVE SIDEBAR TOGGLE ===== */
+        @media (max-width: 768px) {
+            #sidebarOverlay {
+                display: none !important;
+            }
+            #sidebarOverlay.show {
+                display: block !important;
             }
         }
-        #pendingPaymentSection .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        #pendingPaymentSection .section-header h3 {
-            color: var(--gold);
-            font-weight: 700;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        #pendingPaymentSection .section-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        #pendingPaymentSection .section-actions .btn-sm {
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.25s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        #pendingPaymentSection .section-actions .btn-sm.select-all-btn {
-            background: rgba(59, 130, 246, 0.06);
-            border: 1px solid rgba(59, 130, 246, 0.08);
-            color: rgba(255, 255, 255, 0.6);
-        }
-        #pendingPaymentSection .section-actions .btn-sm.select-all-btn:hover {
-            background: rgba(59, 130, 246, 0.12);
-            color: #60a5fa;
-        }
-        #pendingPaymentSection .section-actions .btn-sm.select-all-btn.active {
-            background: rgba(59, 130, 246, 0.12);
-            color: #60a5fa;
-            border-color: rgba(59, 130, 246, 0.15);
-        }
-
-        #pendingPaymentSection .pending-note {
-            background: rgba(251, 191, 36, 0.04);
-            border: 1px solid rgba(251, 191, 36, 0.06);
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        #pendingPaymentSection .pending-note i {
-            color: #fbbf24;
-            font-size: 0.95rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-        #pendingPaymentSection .pending-note strong {
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .order-group {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 12px;
-            transition: all 0.25s ease;
-            cursor: pointer;
-        }
-        .order-group:hover {
-            border-color: rgba(201, 168, 76, 0.1);
-        }
-        .order-group .order-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            pointer-events: none;
-        }
-        .order-group .order-header input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--gold);
-            cursor: pointer;
-            flex-shrink: 0;
-            pointer-events: auto;
-        }
-        .order-group .order-header .order-time {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 500;
-            min-width: 140px;
-            pointer-events: none;
-        }
-        .order-group .order-header .order-time i {
-            color: var(--gold);
-            opacity: 0.7;
-            margin-right: 4px;
-        }
-        .order-group .order-header .order-summary {
-            display: flex;
-            gap: 14px;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.5);
-            flex-wrap: wrap;
-            pointer-events: none;
-        }
-        .order-group .order-header .order-summary span {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .order-group .order-header .order-summary .count-badge {
-            background: rgba(201, 168, 76, 0.06);
-            padding: 0 10px;
-            border-radius: 20px;
-            color: var(--gold-light);
-            font-weight: 600;
-            font-size: 0.7rem;
-        }
-        .order-group .order-header .order-summary .total-amount {
-            color: var(--gold);
-            font-weight: 700;
-            font-size: 0.85rem;
-        }
-        .order-group .order-details {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid var(--glass-border);
-            display: none;
-        }
-        .order-group .order-details.open {
-            display: block;
-        }
-        .order-group .order-details .ticket-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 4px 0;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.6);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
-            flex-wrap: wrap;
-        }
-        .order-group .order-details .ticket-row .ticket-name {
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 500;
-            min-width: 100px;
-        }
-        .order-group .order-details .ticket-row .ticket-phone {
-            color: rgba(255, 255, 255, 0.5);
-        }
-        .order-group .order-details .ticket-row .ticket-status {
-            margin-left: auto;
-            font-size: 0.6rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            padding: 1px 12px;
-            border-radius: 20px;
-        }
-        .order-group .order-details .ticket-row .ticket-status.paid {
-            background: rgba(16, 185, 129, 0.08);
-            color: #34d399;
-        }
-        .order-group .order-details .ticket-row .ticket-status.unpaid {
-            background: rgba(251, 191, 36, 0.08);
-            color: #fbbf24;
-        }
-        .order-group .order-details .ticket-row .ticket-price {
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.65rem;
-            min-width: 60px;
-            text-align: right;
-        }
-        .order-group .order-details .toggle-details {
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.6rem;
-            cursor: pointer;
-            transition: color 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            margin-top: 2px;
-            pointer-events: auto;
-        }
-        .order-group .order-details .toggle-details:hover {
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        #pendingPaymentResult {
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid var(--glass-border);
-            display: none;
-        }
-        #pendingPaymentResult.show {
-            display: block;
-        }
-        #pendingPaymentResult .qr-display {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            align-items: flex-start;
-            justify-content: center;
-        }
-        #pendingPaymentResult .qr-display .qr-box {
-            flex-shrink: 0;
-            text-align: center;
-        }
-        #pendingPaymentResult .qr-display .qr-box img {
-            width: 200px;
-            height: 200px;
-            border-radius: 16px;
-            border: 2px solid rgba(201, 168, 76, 0.15);
-            padding: 6px;
-            background: #fff;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        }
-        #pendingPaymentResult .qr-display .info-box {
-            flex: 1;
-            min-width: 200px;
-        }
-        #pendingPaymentResult .qr-display .info-box .label {
-            font-size: 0.6rem;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.4);
-            letter-spacing: 0.08em;
-        }
-        #pendingPaymentResult .qr-display .info-box .value {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--gold-light);
-            word-break: break-all;
-            margin-bottom: 4px;
-        }
-        #pendingPaymentResult .qr-display .info-box .total-amount {
-            font-size: 1.6rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--gold-light), var(--gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        #pendingPaymentResult .qr-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-        #pendingPaymentResult .qr-actions button {
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            font-weight: 500;
-            border: none;
-            cursor: pointer;
-            transition: all 0.25s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            color: rgba(255, 255, 255, 0.6);
-        }
-        #pendingPaymentResult .qr-actions button:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-        }
-        #pendingPaymentResult .qr-actions .copy-btn.copied {
-            background: rgba(16, 185, 129, 0.12);
-            color: #34d399;
-            border-color: rgba(16, 185, 129, 0.15);
-        }
-        #pendingPaymentResult .order-summary-list {
-            margin-top: 10px;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.5);
-        }
-        #pendingPaymentResult .order-summary-list .item {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.02);
-            padding: 2px 12px;
-            border-radius: 20px;
-            margin: 2px 4px 2px 0;
-            border: 1px solid var(--glass-border);
-        }
-
-        .no-pending-orders {
-            text-align: center;
-            padding: 20px;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.9rem;
-        }
-        .no-pending-orders i {
-            font-size: 2rem;
-            display: block;
-            margin-bottom: 6px;
-            color: #34d399;
-            opacity: 0.4;
-        }
-
-        @media (max-width:640px) {
-            #pendingPaymentSection .section-header {
-                flex-direction: column;
-                align-items: stretch;
+        @media (min-width: 769px) {
+            #sidebarOverlay {
+                display: none !important;
             }
-            #pendingPaymentSection .section-actions {
-                justify-content: stretch;
-            }
-            #pendingPaymentSection .section-actions .btn-sm {
-                flex: 1;
-                justify-content: center;
-            }
-            .order-group .order-header {
-                flex-wrap: wrap;
-            }
-            .order-group .order-header .order-time {
-                min-width: auto;
-                font-size: 0.7rem;
-            }
-            .order-group .order-header .order-summary {
-                font-size: 0.65rem;
-            }
-            #pendingPaymentResult .qr-display {
-                flex-direction: column;
-                align-items: center;
-            }
-            #pendingPaymentResult .qr-display .qr-box img {
-                width: 160px;
-                height: 160px;
-            }
-        }
-
-        /* ===== LƯU Ý TỪ BTC ===== */
-        #myTicketsNotes {
-            background: rgba(201, 168, 76, 0.08);
-            border: 2px solid rgba(201, 168, 76, 0.2);
-            border-radius: 14px;
-            padding: 16px 20px;
-            margin-bottom: 16px;
-            display: none;
-            box-shadow: 0 0 30px rgba(201, 168, 76, 0.04);
-        }
-        #myTicketsNotes h4 {
-            color: var(--gold);
-            font-weight: 800;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        #myTicketsNotes h4 i {
-            font-size: 1.2rem;
-            color: var(--gold);
-        }
-        #myTicketsNotes #myTicketsNotesContent {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            margin-top: 4px;
-            padding-left: 4px;
-        }
-
-        /* ===== BOOKING PAYMENT SCREEN ===== */
-        #bookingPaymentScreen {
-            max-width: 580px;
-            margin: 0 auto;
-            display: none;
-            width: 100%;
-        }
-        #bookingPaymentScreen .success-icon {
-            font-size: 3.2rem;
-            color: #34d399;
-            display: block;
-            text-align: center;
-            margin-bottom: 2px;
-        }
-        #bookingPaymentScreen .success-title {
-            text-align: center;
-            font-weight: 700;
-            font-size: 1.4rem;
-            color: #fff;
-        }
-        #bookingPaymentScreen .success-sub {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.85rem;
-            margin-bottom: 14px;
-        }
-        #bookingPaymentScreen .payment-actions-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 14px;
-        }
-        #bookingPaymentScreen .payment-actions-row .btn-gold {
-            flex: 1;
-            min-width: 120px;
-            width: auto;
-            padding: 12px 18px;
-            font-size: 0.85rem;
-        }
-        #bookingPaymentScreen .payment-actions-row .btn-outline {
-            flex: 1;
-            min-width: 120px;
-            padding: 12px 18px;
-            font-size: 0.85rem;
-        }
-
-        /* ===== BOOKING SUCCESS (0đ) ===== */
-        #bookingZeroSuccess {
-            max-width: 580px;
-            margin: 0 auto;
-            display: none;
-            text-align: center;
-            padding: 30px 20px;
-        }
-        #bookingZeroSuccess .success-icon {
-            font-size: 4rem;
-            color: #34d399;
-            display: block;
-            margin-bottom: 6px;
-        }
-        #bookingZeroSuccess .success-title {
-            font-weight: 800;
-            font-size: 1.8rem;
-            color: #fff;
-        }
-        #bookingZeroSuccess .success-sub {
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 1rem;
-            margin-bottom: 8px;
-        }
-        #bookingZeroSuccess .success-detail {
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 0.85rem;
-        }
-        #bookingZeroSuccess .spinner {
-            margin-top: 16px;
-            display: inline-block;
-            animation: spin 1s linear infinite;
-            font-size: 1.8rem;
-            color: var(--gold);
-        }
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .booking-price-detail {
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 12px;
-            padding: 12px 16px;
-            border: 1px solid var(--glass-border);
-            margin-bottom: 12px;
-        }
-        .booking-price-detail .row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.7);
-            padding: 2px 0;
-        }
-        .booking-price-detail .row .label {
-            color: rgba(255, 255, 255, 0.5);
-        }
-        .booking-price-detail .row .value {
-            color: rgba(255, 255, 255, 0.85);
-            font-weight: 500;
-        }
-        .booking-price-detail .row .value.discount {
-            color: #34d399;
-        }
-        .booking-price-detail .row .value.final {
-            font-weight: 700;
-            color: var(--gold-light);
-            font-size: 1rem;
-        }
-        .booking-price-detail .divider {
-            border-top: 1px solid var(--glass-border);
-            margin: 6px 0;
-        }
-        .booking-price-detail .total-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 0 2px;
-        }
-        .booking-price-detail .total-row .label {
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 1rem;
-        }
-        .booking-price-detail .total-row .amount {
-            font-size: 1.6rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--gold-light), var(--gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Force nav items visibility on desktop */
-        @media (min-width:769px) {
             .sidebar-nav .nav-item.hidden-nav {
                 display: flex !important;
             }
@@ -2966,7 +2876,7 @@
 </head>
 <body>
 
-    <!-- ===== INTRO ===== -->
+    <!-- ===== INTRO OVERLAY ===== -->
     <div id="introPage">
         <div class="intro-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
         <div class="intro-content">
@@ -2987,356 +2897,365 @@
         </div>
     </div>
 
-    <!-- ===== MAIN ===== -->
-    <div id="mainContent">
-        <header class="topbar">
-            <div class="left">
-                <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
-                <span class="brand">my<span>BLOOMING</span></span>
-                <div class="event-info"><span><i class="fas fa-calendar-alt"></i> <span id="headerDate">Đang tải...</span></span><span><i class="fas fa-map-marker-alt"></i> <span id="headerLocation">Đang tải...</span></span></div>
-            </div>
-            <div class="user-area" id="userArea">
-                <div id="authButtons" class="auth-btns">
-                    <button class="login-btn" onclick="openAuthModal('login')">Đăng nhập</button>
-                    <button class="register-btn" onclick="openAuthModal('register')">Đăng ký</button>
-                </div>
-                <div id="userInfo" style="display:none;align-items:center;gap:8px;">
-                    <span class="avatar-sm" id="headerAvatar">U</span>
-                    <span class="uname" id="headerUserName">User</span>
-                    <button class="logout-btn" onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i></button>
-                </div>
-            </div>
-        </header>
+    <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-        <div id="pageContainer">
-            <div class="page-wrap">
+    <!-- ===== APP ===== -->
+    <div id="app">
 
-                <!-- TAB: Giới thiệu -->
-                <div class="tab-content active" id="tabIntro">
-                    <div class="intro-tab-card">
-                        <div class="bg-glow"></div><div class="bg-glow"></div>
-                        <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;">
-                            <div style="flex:1;min-width:200px;">
-                                <div class="big-icon"><i class="fas fa-crown"></i></div>
-                                <h2>BLOOMING</h2>
-                                <div class="sub">Glowing Happiness</div>
-                                <div class="desc"><strong>BLOOMING</strong> là minishow thường niên do Tổ PDP tổ chức, nơi các tài năng trẻ của FPT School Cầu Giấy thể hiện đam mê qua âm nhạc, vũ đạo và nghệ thuật. Sự kiện là cầu nối giữa sáng tạo và cảm xúc, mang đến những khoảnh khắc tỏa sáng.</div>
-                                <div class="tags"><span><i class="fas fa-music"></i> Âm nhạc</span><span><i class="fas fa-heart"></i> Nghệ thuật</span><span><i class="fas fa-users"></i> Cộng đồng</span><span><i class="fas fa-star"></i> Tỏa sáng</span></div>
-                            </div>
-                            <div class="info-mini">
-                                <div class="box"><i class="fas fa-calendar-alt"></i><div class="lbl">Thời gian</div><div class="val" id="introDate2">Đang tải...</div></div>
-                                <div class="box"><i class="fas fa-map-marker-alt"></i><div class="lbl">Địa điểm</div><div class="val" id="introLocation2">Đang tải...</div></div>
-                                <div class="box"><i class="fas fa-users"></i><div class="lbl">Đơn vị</div><div class="val">Tổ PDP</div></div>
-                                <div class="box"><i class="fas fa-ticket-alt"></i><div class="lbl">Hình thức</div><div class="val">Vé online</div></div>
-                            </div>
-                        </div>
-                        <div id="introActionGrid" class="intro-action-grid" style="display:none;">
-                            <a class="action-btn" onclick="switchTab('booking')"><i class="fas fa-ticket-alt"></i><div class="lbl">Đặt vé</div><div class="subl">Tham gia ngay</div></a>
-                            <a class="action-btn" onclick="switchTab('my-tickets')"><i class="fas fa-receipt"></i><div class="lbl">Vé của tôi</div><div class="subl">Quản lý vé</div></a>
-                            <a class="action-btn" onclick="switchTab('profile')"><i class="fas fa-user-cog"></i><div class="lbl">Tài khoản</div><div class="subl">Thông tin cá nhân</div></a>
-                            <a class="action-btn" onclick="switchTab('experience')"><i class="fas fa-star"></i><div class="lbl">Trải nghiệm</div><div class="subl">Khám phá</div></a>
-                        </div>
-                        <div class="fanpage-embed">
-                            <h4 style="color:rgba(255,255,255,0.5);font-weight:600;font-size:0.75rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><i class="fab fa-facebook" style="color:#1877f2;"></i> Fanpage BLOOMING</h4>
-                            <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FBlooming.Minishow%2F&tabs=timeline&width=340&height=280&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" width="100%" height="280" style="border:none;overflow:hidden;border-radius:12px;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
-                        </div>
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="sidebar-inner">
+                <div class="sidebar-brand">
+                    <div class="icon"><i class="fas fa-heart"></i></div>
+                    <h2>my<span>BLOOMING</span></h2>
+                    <button class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="sidebar-guest" id="sidebarGuest">
+                    <p>Đăng nhập để quản lý vé</p>
+                    <button class="btn-gold" onclick="openAuthModal('login')"><i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập</button>
+                </div>
+
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="avatar" id="sAvatar">U</div>
+                    <div class="name" id="sName">Người dùng</div>
+                    <div class="email" id="sEmail">email@example.com</div>
+                    <div class="stats">
+                        <div class="stat"><div class="num" id="sTotal">0</div><div class="lbl">Vé</div></div>
+                        <div class="stat"><div class="num" id="sPaid">0</div><div class="lbl">Đã TT</div></div>
                     </div>
                 </div>
 
-                <!-- TAB: Đặt vé -->
-                <div class="tab-content" id="tabBooking">
-                    <div class="booking-card">
-                        <div id="bookingFormContainer">
-                            <h2>Đặt vé tham dự</h2>
-                            <div class="booking-closed" id="bookingClosedMsg">
-                                <i class="fas fa-exclamation-circle"></i>
-                                <h4>Cổng đặt vé đã đóng</h4>
-                                <p>Vui lòng liên hệ BTC để được hỗ trợ.</p>
+                <nav class="sidebar-nav">
+                    <div class="nav-label">Menu</div>
+                    <a class="nav-item active" onclick="switchTab('intro')"><i class="fas fa-info-circle"></i> Giới thiệu</a>
+                    <a class="nav-item hidden-nav" onclick="switchTab('booking')"><i class="fas fa-ticket-alt"></i> Đặt vé</a>
+                    <a class="nav-item hidden-nav" onclick="switchTab('my-tickets')"><i class="fas fa-receipt"></i> Vé của tôi <span class="badge" id="sBadge">0</span></a>
+                    <a class="nav-item hidden-nav" onclick="switchTab('profile')"><i class="fas fa-user-cog"></i> Tài khoản</a>
+                    <a class="nav-item hidden-nav" onclick="switchTab('experience')"><i class="fas fa-star"></i> Trải nghiệm</a>
+                    <div class="nav-label">Hỗ trợ</div>
+                    <a class="nav-item" onclick="showToast('📞 0705172524 (Mr.Hai) · 0343394931 (Ms.Thảo) · 📧 blooming.fsc@gmail.com','info')"><i class="fas fa-headset"></i> Hỗ trợ</a>
+                    <a class="nav-item" onclick="showToast('✨ BLOOMING Minishow · Tổ PDP - FPT School Cầu Giấy ✨','info')"><i class="fas fa-info-circle"></i> Về sự kiện</a>
+                </nav>
+            </div>
+            <div class="sidebar-footer">© BLOOMING Production · v4.0</div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main id="mainContent">
+            <header class="topbar">
+                <div class="left">
+                    <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <span class="brand">my<span>BLOOMING</span></span>
+                    <div class="event-info"><span><i class="fas fa-calendar-alt"></i> <span id="headerDate">Đang tải...</span></span><span><i class="fas fa-map-marker-alt"></i> <span id="headerLocation">Đang tải...</span></span></div>
+                </div>
+                <div class="user-area" id="userArea">
+                    <div id="authButtons" class="auth-btns">
+                        <button class="login-btn" onclick="openAuthModal('login')">Đăng nhập</button>
+                        <button class="register-btn" onclick="openAuthModal('register')">Đăng ký</button>
+                    </div>
+                    <div id="userInfo" style="display:none;align-items:center;gap:8px;">
+                        <span class="avatar-sm" id="headerAvatar">U</span>
+                        <span class="uname" id="headerUserName">User</span>
+                        <button class="logout-btn" onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="pageContainer">
+                <div class="page-wrap">
+
+                    <!-- TAB: Giới thiệu -->
+                    <div class="tab-content active" id="tabIntro">
+                        <div class="intro-tab-card">
+                            <div class="bg-glow"></div><div class="bg-glow"></div>
+                            <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;">
+                                <div style="flex:1;min-width:200px;">
+                                    <div class="big-icon"><i class="fas fa-crown"></i></div>
+                                    <h2>BLOOMING</h2>
+                                    <div class="sub">Glowing Happiness</div>
+                                    <div class="desc"><strong>BLOOMING</strong> là minishow thường niên do Tổ PDP tổ chức, nơi các tài năng trẻ của FPT School Cầu Giấy thể hiện đam mê qua âm nhạc, vũ đạo và nghệ thuật. Sự kiện là cầu nối giữa sáng tạo và cảm xúc, mang đến những khoảnh khắc tỏa sáng.</div>
+                                    <div class="tags"><span><i class="fas fa-music"></i> Âm nhạc</span><span><i class="fas fa-heart"></i> Nghệ thuật</span><span><i class="fas fa-users"></i> Cộng đồng</span><span><i class="fas fa-star"></i> Tỏa sáng</span></div>
+                                </div>
+                                <div class="info-mini">
+                                    <div class="box"><i class="fas fa-calendar-alt"></i><div class="lbl">Thời gian</div><div class="val" id="introDate2">Đang tải...</div></div>
+                                    <div class="box"><i class="fas fa-map-marker-alt"></i><div class="lbl">Địa điểm</div><div class="val" id="introLocation2">Đang tải...</div></div>
+                                    <div class="box"><i class="fas fa-users"></i><div class="lbl">Đơn vị</div><div class="val">Tổ PDP</div></div>
+                                    <div class="box"><i class="fas fa-ticket-alt"></i><div class="lbl">Hình thức</div><div class="val">Vé online</div></div>
+                                </div>
                             </div>
-                            <form id="bookingForm">
-                                <div style="margin-bottom:12px;">
-                                    <label>Họ và tên <span style="color:#ef4444;">*</span></label>
-                                    <input type="text" id="bName" class="input-field" required placeholder="Nhập họ tên" readonly />
+                            <div id="introActionGrid" class="intro-action-grid" style="display:none;">
+                                <a class="action-btn" onclick="switchTab('booking')"><i class="fas fa-ticket-alt"></i><div class="lbl">Đặt vé</div><div class="subl">Tham gia ngay</div></a>
+                                <a class="action-btn" onclick="switchTab('my-tickets')"><i class="fas fa-receipt"></i><div class="lbl">Vé của tôi</div><div class="subl">Quản lý vé</div></a>
+                                <a class="action-btn" onclick="switchTab('profile')"><i class="fas fa-user-cog"></i><div class="lbl">Tài khoản</div><div class="subl">Thông tin cá nhân</div></a>
+                                <a class="action-btn" onclick="switchTab('experience')"><i class="fas fa-star"></i><div class="lbl">Trải nghiệm</div><div class="subl">Khám phá</div></a>
+                            </div>
+                            <div class="fanpage-embed">
+                                <h4 style="color:rgba(255,255,255,0.5);font-weight:600;font-size:0.75rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><i class="fab fa-facebook" style="color:#1877f2;"></i> Fanpage BLOOMING</h4>
+                                <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FBlooming.Minishow%2F&tabs=timeline&width=340&height=280&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" width="100%" height="280" style="border:none;overflow:hidden;border-radius:12px;" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: Đặt vé -->
+                    <div class="tab-content" id="tabBooking">
+                        <div class="booking-card">
+                            <div id="bookingFormContainer">
+                                <h2>Đặt vé tham dự</h2>
+                                <div class="booking-closed" id="bookingClosedMsg">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <h4>Cổng đặt vé đã đóng</h4>
+                                    <p>Vui lòng liên hệ BTC để được hỗ trợ.</p>
                                 </div>
-                                <div style="margin-bottom:12px;">
-                                    <label>Số điện thoại <span style="color:#ef4444;">*</span></label>
-                                    <input type="tel" id="bPhone" class="input-field" required placeholder="Nhập SĐT" readonly />
+                                <form id="bookingForm">
+                                    <div style="margin-bottom:12px;">
+                                        <label>Họ và tên <span style="color:#ef4444;">*</span></label>
+                                        <input type="text" id="bName" class="input-field" required placeholder="Nhập họ tên" readonly />
+                                    </div>
+                                    <div style="margin-bottom:12px;">
+                                        <label>Số điện thoại <span style="color:#ef4444;">*</span></label>
+                                        <input type="tel" id="bPhone" class="input-field" required placeholder="Nhập SĐT" readonly />
+                                    </div>
+                                    <div class="booking-change-note"><i class="fas fa-info-circle"></i><span>Để thay đổi thông tin cá nhân, Quý Khách vui lòng bấm <span class="link" onclick="switchTab('profile')">Vào đây</span>.</span></div>
+                                    <div style="margin-bottom:12px;">
+                                        <label>Email <span style="color:#ef4444;">*</span></label>
+                                        <input type="email" id="bEmail" class="input-field" readonly placeholder="Email" />
+                                    </div>
+
+                                    <!-- COUPON -->
+                                    <div class="coupon-section" id="couponSection">
+                                        <div class="coupon-input-row">
+                                            <input type="text" id="couponInput" placeholder="Nhập mã giảm giá..." />
+                                            <button type="button" class="check-btn" id="couponCheckBtn"><i class="fas fa-tag mr-1"></i> Áp dụng</button>
+                                        </div>
+                                        <div id="couponResult" class="coupon-result"></div>
+                                        <div id="couponCodeAssignment" class="coupon-code-assignment">
+                                            <div class="label"><i class="fas fa-ticket-alt mr-1"></i> Các vé sẽ đặt</div>
+                                            <div class="codes" id="couponAssignmentCodes"></div>
+                                        </div>
+                                        <div id="couponAutoAssignNotice" class="coupon-auto-assign-notice hidden">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span>Mã này sẽ tự động gán <span class="highlight">mã vé cố định</span> khi đặt vé thành công.</span>
+                                        </div>
+                                        <button type="button" class="coupon-remove hidden" id="couponRemoveBtn"><i class="fas fa-times mr-1"></i> Xóa mã giảm giá</button>
+                                    </div>
+
+                                    <div style="margin-bottom:14px;">
+                                        <label>Số lượng vé (<span id="bPriceDisplay">100.000đ</span>/vé)</label>
+                                        <div class="qty-ctrl">
+                                            <button type="button" id="qtyDec"><i class="fas fa-minus"></i></button>
+                                            <input type="number" id="bQty" value="1" min="1" max="10" />
+                                            <button type="button" id="qtyInc"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                        <div class="qty-limit-hint" id="qtyLimitHint">
+                                            <span><i class="fas fa-info-circle" style="opacity:0.3;"></i> Tối đa <span class="hl" id="maxQtyDisplay">10</span> vé</span>
+                                            <span id="couponRemainingHint" style="display:none;color:var(--gold-light);">· còn <span id="couponRemainingCount">0</span> vé với mã này</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Price detail -->
+                                    <div class="booking-price-detail" id="priceDetail">
+                                        <div class="row"><span class="label">Giá vé gốc</span><span class="value" id="pdOriginalPrice">100.000đ</span></div>
+                                        <div class="row" id="pdCouponRow" style="display:none;"><span class="label">Mã coupon</span><span class="value" id="pdCouponCode">—</span></div>
+                                        <div class="row" id="pdDiscountRow" style="display:none;"><span class="label">Giảm giá mỗi vé</span><span class="value discount" id="pdDiscount">—</span></div>
+                                        <div class="row" id="pdFinalRow" style="display:none;"><span class="label">Giá mỗi vé sau giảm</span><span class="value final" id="pdFinalPrice">—</span></div>
+                                        <div class="divider" id="pdDivider" style="display:none;"></div>
+                                        <div class="total-row">
+                                            <span class="label">Thành tiền</span>
+                                            <span class="amount" id="bTotal">100.000đ</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="booking-payment-warning" id="paymentWarning">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <div>
+                                            <strong>Quý Khách vui lòng kiểm tra kĩ tất cả thông tin trước khi bấm <span class="highlight">Xác nhận đặt vé</span>,</strong>
+                                            đây là hành động <strong>không thể hoàn tác</strong>.
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn-gold" id="bookingSubmitBtn"><i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ</button>
+                                    <div id="bMsg" class="msg-box"></div>
+                                </form>
+                            </div>
+
+                            <!-- Payment screen -->
+                            <div id="bookingPaymentScreen">
+                                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                                <div class="success-title">Đặt vé thành công!</div>
+                                <div class="success-sub" id="paymentScreenSub">Vui lòng hoàn tất thanh toán để xác nhận vé.</div>
+                                <div class="bank-box" style="margin-bottom:14px;">
+                                    <h4><i class="fas fa-university"></i> Chuyển khoản qua VietQR</h4>
+                                    <div class="info-row">
+                                        <p><strong>Tên TK:</strong> <span id="psBankName" class="highlight">N/A</span></p>
+                                        <p><strong>Số TK:</strong> <span id="psBankNumber" class="highlight">N/A</span></p>
+                                        <p><strong>Ngân hàng:</strong> <span id="psBankBank" class="highlight">N/A</span></p>
+                                    </div>
+                                    <div class="qr-vietqr-wrapper">
+                                        <img id="psVietQrImg" src="" alt="VietQR" style="display:block;" />
+                                        <div class="qr-actions">
+                                            <button type="button" id="psDownloadQrBtn"><i class="fas fa-download"></i> Tải QR</button>
+                                        </div>
+                                    </div>
+                                    <div class="transfer-content-wrapper">
+                                        <div style="flex:1;min-width:100px;">
+                                            <div class="label">Nội dung chuyển khoản</div>
+                                            <div class="content" id="psTransferContent">Đang tải...</div>
+                                        </div>
+                                        <button type="button" class="copy-btn" id="psCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
+                                    </div>
+                                    <div class="payment-note" id="psPaymentNote">
+                                        <i class="fas fa-info-circle"></i>
+                                        <div>
+                                            <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
+                                            <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
+                                                Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="booking-change-note"><i class="fas fa-info-circle"></i><span>Để thay đổi thông tin cá nhân, Quý Khách vui lòng bấm <span class="link" onclick="switchTab('profile')">Vào đây</span>.</span></div>
-                                <div style="margin-bottom:12px;">
+                                <div class="total-box" style="margin-bottom:16px;">
+                                    <span class="label">Tổng cần thanh toán</span>
+                                    <span class="amount" id="psTotalAmount">0đ</span>
+                                </div>
+                                <div class="payment-actions-row">
+                                    <button class="btn-outline" onclick="resetBookingForm()"><i class="fas fa-plus mr-1.5"></i> Đặt vé mới</button>
+                                    <button class="btn-gold" onclick="switchTab('my-tickets')"><i class="fas fa-receipt mr-1.5"></i> Vé của tôi</button>
+                                </div>
+                                <div id="psMsg" class="msg-box"></div>
+                            </div>
+
+                            <div id="bookingZeroSuccess">
+                                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                                <div class="success-title">Đặt vé thành công!</div>
+                                <div class="success-sub">Vé của bạn đã được xác nhận tự động.</div>
+                                <div class="success-detail" id="zeroSuccessDetail">Đang chuyển hướng đến vé của bạn...</div>
+                                <div class="spinner"><i class="fas fa-spinner"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: Vé của tôi -->
+                    <div class="tab-content" id="tabMyTickets">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                            <h2 style="font-weight:700;color:#fff;font-size:1.5rem;">Vé của tôi</h2>
+                            <button id="pdfDownloadBtn" class="btn-gold" style="width:auto;padding:10px 28px;display:none;"><i class="fas fa-file-pdf mr-2"></i> Tải PDF</button>
+                        </div>
+
+                        <div id="pendingPaymentSection">
+                            <div class="section-header">
+                                <h3><i class="fas fa-clock"></i> Thanh toán các đơn chưa xác thực</h3>
+                                <div class="section-actions">
+                                    <button class="btn-sm" id="selectAllPendingBtn"><i class="fas fa-check-double"></i> Chọn tất cả</button>
+                                </div>
+                            </div>
+                            <div id="pendingOrdersContainer">
+                                <div class="no-pending-orders"><i class="fas fa-check-circle" style="color:#34d399;opacity:0.3;"></i>Không có đơn hàng nào chờ thanh toán.</div>
+                            </div>
+                            <div class="pending-note" id="pendingNote">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
+                                    <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
+                                        Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
+                                    </span>
+                                </div>
+                            </div>
+                            <div id="pendingPaymentResult">
+                                <div class="qr-display">
+                                    <div class="qr-box">
+                                        <img id="pendingResultQrImg" src="" alt="VietQR" />
+                                        <div style="margin-top:6px;font-size:0.6rem;color:rgba(255,255,255,0.2);">Quét QR để thanh toán</div>
+                                    </div>
+                                    <div class="info-box">
+                                        <div class="label">Nội dung chuyển khoản</div>
+                                        <div class="value" id="pendingResultTransferContent">---</div>
+                                        <div class="label">Tổng tiền</div>
+                                        <div class="total-amount" id="pendingResultTotalAmount">0đ</div>
+                                        <div class="label" style="margin-top:6px;">Các đơn đã chọn</div>
+                                        <div class="order-summary-list" id="pendingResultOrderList"></div>
+                                        <div class="qr-actions">
+                                            <button class="copy-btn" id="pendingResultCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
+                                            <button id="pendingResultDownloadBtn"><i class="fas fa-download"></i> Tải QR</button>
+                                        </div>
+                                        <div style="margin-top:8px;font-size:0.65rem;color:rgba(255,255,255,0.2);">
+                                            <i class="fas fa-info-circle"></i> BTC sẽ xác thực sau khi nhận được chuyển khoản.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="myTicketsNotes" style="display:none;">
+                            <h4><i class="fas fa-star" style="color:var(--gold);"></i> Lưu ý từ BTC</h4>
+                            <div id="myTicketsNotesContent" style="color:rgba(255,255,255,0.85);font-size:0.9rem;line-height:1.6;margin-top:4px;padding-left:4px;"></div>
+                        </div>
+
+                        <div class="stats-row" id="ticketStats">
+                            <div class="stat-box"><div class="num gold" id="statTotal">0</div><div class="lbl">Tổng</div></div>
+                            <div class="stat-box"><div class="num green" id="statPaid">0</div><div class="lbl">Đã thanh toán</div></div>
+                            <div class="stat-box"><div class="num amber" id="statPending">0</div><div class="lbl">Chờ thanh toán</div></div>
+                            <div class="stat-box"><div class="num blue" id="statChecked">0</div><div class="lbl">Check-in</div></div>
+                        </div>
+                        <div class="tickets-grid" id="ticketsGrid"></div>
+                        <div class="no-tickets" id="noTicketsMsg" style="display:none;">
+                            <i class="fas fa-ticket-alt"></i>
+                            <p>Bạn chưa có vé nào</p>
+                            <button onclick="switchTab('booking')" class="btn-gold" style="width:auto;margin-top:12px;padding:10px 28px;"><i class="fas fa-shopping-cart mr-2"></i> Đặt vé ngay</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: Tài khoản -->
+                    <div class="tab-content" id="tabProfile">
+                        <div class="profile-card">
+                            <div class="avatar-lg" id="profileAvatar">U</div>
+                            <div class="pname" id="profileName">Người dùng</div>
+                            <div class="pemail" id="profileEmail">email@example.com</div>
+                            <div style="text-align:center;margin-bottom:16px;color:rgba(255,255,255,0.4);font-size:0.8rem;" id="profilePhone">Chưa có SĐT</div>
+                            <form id="profileForm">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                                    <div><label>Họ và tên <span style="color:#ef4444;">*</span></label><input type="text" id="pName" class="input-field" required /></div>
+                                    <div><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="pPhone" class="input-field" required /></div>
+                                </div>
+                                <div style="margin-bottom:10px;">
                                     <label>Email <span style="color:#ef4444;">*</span></label>
-                                    <input type="email" id="bEmail" class="input-field" readonly placeholder="Email" />
+                                    <input type="email" id="pEmail" class="input-field" required />
+                                    <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:2px;">Dùng để đăng nhập</div>
                                 </div>
-
-                                <!-- COUPON SECTION -->
-                                <div class="coupon-section" id="couponSection">
-                                    <div class="coupon-input-row">
-                                        <input type="text" id="couponInput" placeholder="Nhập mã giảm giá..." />
-                                        <button type="button" class="check-btn" id="couponCheckBtn"><i class="fas fa-tag mr-1"></i> Áp dụng</button>
+                                <div style="border-top:1px solid var(--glass-border);padding-top:14px;margin-top:4px;">
+                                    <h4 style="color:rgba(255,255,255,0.4);font-weight:600;font-size:0.85rem;margin-bottom:8px;"><i class="fas fa-key mr-2"></i> Đổi mật khẩu</h4>
+                                    <div style="margin-bottom:8px;">
+                                        <label>Mật khẩu cũ</label>
+                                        <input type="password" id="pOldPw" class="input-field" placeholder="Để trống nếu không đổi" />
                                     </div>
-                                    <div id="couponResult" class="coupon-result"></div>
-                                    <div id="couponCodeAssignment" class="coupon-code-assignment">
-                                        <div class="label"><i class="fas fa-ticket-alt mr-1"></i> Các vé sẽ đặt</div>
-                                        <div class="codes" id="couponAssignmentCodes"></div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                        <div><label>Mật khẩu mới</label><input type="password" id="pNewPw" class="input-field" /></div>
+                                        <div><label>Xác nhận</label><input type="password" id="pConfirmPw" class="input-field" /></div>
                                     </div>
-                                    <div id="couponAutoAssignNotice" class="coupon-auto-assign-notice hidden">
-                                        <i class="fas fa-check-circle"></i>
-                                        <span>Mã này sẽ tự động gán <span class="highlight">mã vé cố định</span> khi đặt vé thành công.</span>
-                                    </div>
-                                    <button type="button" class="coupon-remove hidden" id="couponRemoveBtn"><i class="fas fa-times mr-1"></i> Xóa mã giảm giá</button>
+                                    <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:4px;">Tối thiểu 6 ký tự</div>
                                 </div>
-
-                                <div style="margin-bottom:14px;">
-                                    <label>Số lượng vé (<span id="bPriceDisplay">100.000đ</span>/vé)</label>
-                                    <div class="qty-ctrl">
-                                        <button type="button" id="qtyDec"><i class="fas fa-minus"></i></button>
-                                        <input type="number" id="bQty" value="1" min="1" max="10" />
-                                        <button type="button" id="qtyInc"><i class="fas fa-plus"></i></button>
-                                    </div>
-                                    <div class="qty-limit-hint" id="qtyLimitHint">
-                                        <span><i class="fas fa-info-circle" style="opacity:0.3;"></i> Tối đa <span class="hl" id="maxQtyDisplay">10</span> vé</span>
-                                        <span id="couponRemainingHint" style="display:none;color:var(--gold-light);">· còn <span id="couponRemainingCount">0</span> vé với mã này</span>
-                                    </div>
-                                </div>
-
-                                <!-- Price detail -->
-                                <div class="booking-price-detail" id="priceDetail">
-                                    <div class="row"><span class="label">Giá vé gốc</span><span class="value" id="pdOriginalPrice">100.000đ</span></div>
-                                    <div class="row" id="pdCouponRow" style="display:none;"><span class="label">Mã coupon</span><span class="value" id="pdCouponCode">—</span></div>
-                                    <div class="row" id="pdDiscountRow" style="display:none;"><span class="label">Giảm giá mỗi vé</span><span class="value discount" id="pdDiscount">—</span></div>
-                                    <div class="row" id="pdFinalRow" style="display:none;"><span class="label">Giá mỗi vé sau giảm</span><span class="value final" id="pdFinalPrice">—</span></div>
-                                    <div class="divider" id="pdDivider" style="display:none;"></div>
-                                    <div class="total-row">
-                                        <span class="label">Thành tiền</span>
-                                        <span class="amount" id="bTotal">100.000đ</span>
-                                    </div>
-                                </div>
-
-                                <div class="booking-payment-warning" id="paymentWarning">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                    <div>
-                                        <strong>Quý Khách vui lòng kiểm tra kĩ tất cả thông tin trước khi bấm <span class="highlight">Xác nhận đặt vé</span>,</strong>
-                                        đây là hành động <strong>không thể hoàn tác</strong>.
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn-gold" id="bookingSubmitBtn"><i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ</button>
-                                <div id="bMsg" class="msg-box"></div>
+                                <button type="submit" class="btn-gold" style="margin-top:14px;" id="profileSubmitBtn"><i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI</button>
+                                <div id="pMsg" class="msg-box"></div>
                             </form>
                         </div>
+                    </div>
 
-                        <!-- Payment screen -->
-                        <div id="bookingPaymentScreen">
-                            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
-                            <div class="success-title">Đặt vé thành công!</div>
-                            <div class="success-sub" id="paymentScreenSub">Vui lòng hoàn tất thanh toán để xác nhận vé.</div>
-                            <div class="bank-box" style="margin-bottom:14px;">
-                                <h4><i class="fas fa-university"></i> Chuyển khoản qua VietQR</h4>
-                                <div class="info-row">
-                                    <p><strong>Tên TK:</strong> <span id="psBankName" class="highlight">N/A</span></p>
-                                    <p><strong>Số TK:</strong> <span id="psBankNumber" class="highlight">N/A</span></p>
-                                    <p><strong>Ngân hàng:</strong> <span id="psBankBank" class="highlight">N/A</span></p>
-                                </div>
-                                <div class="qr-vietqr-wrapper">
-                                    <img id="psVietQrImg" src="" alt="VietQR" style="display:block;" />
-                                    <div class="qr-actions">
-                                        <button type="button" id="psDownloadQrBtn"><i class="fas fa-download"></i> Tải QR</button>
-                                    </div>
-                                </div>
-                                <div class="transfer-content-wrapper">
-                                    <div style="flex:1;min-width:100px;">
-                                        <div class="label">Nội dung chuyển khoản</div>
-                                        <div class="content" id="psTransferContent">Đang tải...</div>
-                                    </div>
-                                    <button type="button" class="copy-btn" id="psCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
-                                </div>
-                                <div class="payment-note" id="psPaymentNote">
-                                    <i class="fas fa-info-circle"></i>
-                                    <div>
-                                        <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
-                                        <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
-                                            Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
-                                        </span>
-                                    </div>
-                                </div>
+                    <!-- TAB: Trải nghiệm -->
+                    <div class="tab-content" id="tabExperience">
+                        <h2 style="font-weight:700;color:#fff;font-size:1.5rem;margin-bottom:14px;">Trải nghiệm sự kiện</h2>
+                        <div class="exp-embed" id="expEmbed">
+                            <div style="text-align:center;padding:50px 20px;color:rgba(255,255,255,0.2);">
+                                <i class="fas fa-spinner fa-spin text-2xl mb-3"></i>
+                                <p>Đang tải biểu mẫu...</p>
                             </div>
-                            <div class="total-box" style="margin-bottom:16px;">
-                                <span class="label">Tổng cần thanh toán</span>
-                                <span class="amount" id="psTotalAmount">0đ</span>
-                            </div>
-                            <div class="payment-actions-row">
-                                <button class="btn-outline" onclick="resetBookingForm()"><i class="fas fa-plus mr-1.5"></i> Đặt vé mới</button>
-                                <button class="btn-gold" onclick="switchTab('my-tickets')"><i class="fas fa-receipt mr-1.5"></i> Vé của tôi</button>
-                            </div>
-                            <div id="psMsg" class="msg-box"></div>
-                        </div>
-
-                        <div id="bookingZeroSuccess">
-                            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
-                            <div class="success-title">Đặt vé thành công!</div>
-                            <div class="success-sub">Vé của bạn đã được xác nhận tự động.</div>
-                            <div class="success-detail" id="zeroSuccessDetail">Đang chuyển hướng đến vé của bạn...</div>
-                            <div class="spinner"><i class="fas fa-spinner"></i></div>
                         </div>
                     </div>
+
                 </div>
-
-                <!-- TAB: Vé của tôi -->
-                <div class="tab-content" id="tabMyTickets">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-                        <h2 style="font-weight:700;color:#fff;font-size:1.5rem;">Vé của tôi</h2>
-                        <button id="pdfDownloadBtn" class="btn-gold" style="width:auto;padding:10px 28px;display:none;"><i class="fas fa-file-pdf mr-2"></i> Tải PDF</button>
-                    </div>
-
-                    <div id="pendingPaymentSection">
-                        <div class="section-header">
-                            <h3><i class="fas fa-clock"></i> Thanh toán các đơn chưa xác thực</h3>
-                            <div class="section-actions">
-                                <button class="btn-sm select-all-btn" id="selectAllPendingBtn"><i class="fas fa-check-double"></i> Chọn tất cả</button>
-                            </div>
-                        </div>
-                        <div id="pendingOrdersContainer">
-                            <div class="no-pending-orders"><i class="fas fa-check-circle" style="color:#34d399;opacity:0.3;"></i>Không có đơn hàng nào chờ thanh toán.</div>
-                        </div>
-                        <div class="pending-note" id="pendingNote">
-                            <i class="fas fa-info-circle"></i>
-                            <div>
-                                <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
-                                <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
-                                    Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
-                                </span>
-                            </div>
-                        </div>
-                        <div id="pendingPaymentResult">
-                            <div class="qr-display">
-                                <div class="qr-box">
-                                    <img id="pendingResultQrImg" src="" alt="VietQR" />
-                                    <div style="margin-top:6px;font-size:0.6rem;color:rgba(255,255,255,0.2);">Quét QR để thanh toán</div>
-                                </div>
-                                <div class="info-box">
-                                    <div class="label">Nội dung chuyển khoản</div>
-                                    <div class="value" id="pendingResultTransferContent">---</div>
-                                    <div class="label">Tổng tiền</div>
-                                    <div class="total-amount" id="pendingResultTotalAmount">0đ</div>
-                                    <div class="label" style="margin-top:6px;">Các đơn đã chọn</div>
-                                    <div class="order-summary-list" id="pendingResultOrderList"></div>
-                                    <div class="qr-actions">
-                                        <button class="copy-btn" id="pendingResultCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
-                                        <button id="pendingResultDownloadBtn"><i class="fas fa-download"></i> Tải QR</button>
-                                    </div>
-                                    <div style="margin-top:8px;font-size:0.65rem;color:rgba(255,255,255,0.2);">
-                                        <i class="fas fa-info-circle"></i> BTC sẽ xác thực sau khi nhận được chuyển khoản.
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="myTicketsNotes" style="display:none;">
-                        <h4><i class="fas fa-star" style="color:var(--gold);"></i> Lưu ý từ BTC</h4>
-                        <div id="myTicketsNotesContent" style="color:rgba(255,255,255,0.85);font-size:0.9rem;line-height:1.6;margin-top:4px;padding-left:4px;"></div>
-                    </div>
-
-                    <div class="stats-row" id="ticketStats">
-                        <div class="stat-box"><div class="num gold" id="statTotal">0</div><div class="lbl">Tổng</div></div>
-                        <div class="stat-box"><div class="num green" id="statPaid">0</div><div class="lbl">Đã thanh toán</div></div>
-                        <div class="stat-box"><div class="num amber" id="statPending">0</div><div class="lbl">Chờ thanh toán</div></div>
-                        <div class="stat-box"><div class="num blue" id="statChecked">0</div><div class="lbl">Check-in</div></div>
-                    </div>
-                    <div class="tickets-grid" id="ticketsGrid"></div>
-                    <div class="no-tickets" id="noTicketsMsg" style="display:none;">
-                        <i class="fas fa-ticket-alt"></i>
-                        <p>Bạn chưa có vé nào</p>
-                        <button onclick="switchTab('booking')" class="btn-gold" style="width:auto;margin-top:12px;padding:10px 28px;"><i class="fas fa-shopping-cart mr-2"></i> Đặt vé ngay</button>
-                    </div>
-                </div>
-
-                <!-- TAB: Tài khoản -->
-                <div class="tab-content" id="tabProfile">
-                    <div class="profile-card">
-                        <div class="avatar-lg" id="profileAvatar">U</div>
-                        <div class="pname" id="profileName">Người dùng</div>
-                        <div class="pemail" id="profileEmail">email@example.com</div>
-                        <div style="text-align:center;margin-bottom:16px;color:rgba(255,255,255,0.4);font-size:0.8rem;" id="profilePhone">Chưa có SĐT</div>
-                        <form id="profileForm">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                                <div><label>Họ và tên <span style="color:#ef4444;">*</span></label><input type="text" id="pName" class="input-field" required /></div>
-                                <div><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="pPhone" class="input-field" required /></div>
-                            </div>
-                            <div style="margin-bottom:10px;">
-                                <label>Email <span style="color:#ef4444;">*</span></label>
-                                <input type="email" id="pEmail" class="input-field" required />
-                                <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:2px;">Dùng để đăng nhập</div>
-                            </div>
-                            <div style="border-top:1px solid var(--glass-border);padding-top:14px;margin-top:4px;">
-                                <h4 style="color:rgba(255,255,255,0.4);font-weight:600;font-size:0.85rem;margin-bottom:8px;"><i class="fas fa-key mr-2"></i> Đổi mật khẩu</h4>
-                                <div style="margin-bottom:8px;">
-                                    <label>Mật khẩu cũ</label>
-                                    <input type="password" id="pOldPw" class="input-field" placeholder="Để trống nếu không đổi" />
-                                </div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                                    <div><label>Mật khẩu mới</label><input type="password" id="pNewPw" class="input-field" /></div>
-                                    <div><label>Xác nhận</label><input type="password" id="pConfirmPw" class="input-field" /></div>
-                                </div>
-                                <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:4px;">Tối thiểu 6 ký tự</div>
-                            </div>
-                            <button type="submit" class="btn-gold" style="margin-top:14px;" id="profileSubmitBtn"><i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI</button>
-                            <div id="pMsg" class="msg-box"></div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- TAB: Trải nghiệm -->
-                <div class="tab-content" id="tabExperience">
-                    <h2 style="font-weight:700;color:#fff;font-size:1.5rem;margin-bottom:14px;">Trải nghiệm sự kiện</h2>
-                    <div class="exp-embed" id="expEmbed">
-                        <div style="text-align:center;padding:50px 20px;color:rgba(255,255,255,0.2);">
-                            <i class="fas fa-spinner fa-spin text-2xl mb-3"></i>
-                            <p>Đang tải biểu mẫu...</p>
-                        </div>
-                    </div>
-                </div>
-
             </div>
-        </div>
+        </main>
     </div>
-
-    <!-- ===== SIDEBAR ===== -->
-    <div id="sidebar">
-        <div class="sidebar-inner">
-            <div class="sidebar-brand">
-                <div class="icon"><i class="fas fa-heart"></i></div>
-                <h2>my<span>BLOOMING</span></h2>
-                <button class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="sidebar-guest" id="sidebarGuest">
-                <p>Đăng nhập để quản lý vé</p>
-                <button class="btn-gold" onclick="openAuthModal('login')"><i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập</button>
-            </div>
-            <div class="sidebar-user" id="sidebarUser">
-                <div class="avatar" id="sAvatar">U</div>
-                <div class="name" id="sName">Người dùng</div>
-                <div class="email" id="sEmail">email@example.com</div>
-                <div class="stats">
-                    <div class="stat"><div class="num" id="sTotal">0</div><div class="lbl">Vé</div></div>
-                    <div class="stat"><div class="num" id="sPaid">0</div><div class="lbl">Đã TT</div></div>
-                </div>
-            </div>
-            <nav class="sidebar-nav">
-                <div class="nav-label">Menu</div>
-                <a class="nav-item active" onclick="switchTab('intro')"><i class="fas fa-info-circle"></i> Giới thiệu</a>
-                <a class="nav-item hidden-nav" onclick="switchTab('booking')"><i class="fas fa-ticket-alt"></i> Đặt vé</a>
-                <a class="nav-item hidden-nav" onclick="switchTab('my-tickets')"><i class="fas fa-receipt"></i> Vé của tôi <span class="badge" id="sBadge">0</span></a>
-                <a class="nav-item hidden-nav" onclick="switchTab('profile')"><i class="fas fa-user-cog"></i> Tài khoản</a>
-                <a class="nav-item hidden-nav" onclick="switchTab('experience')"><i class="fas fa-star"></i> Trải nghiệm</a>
-                <div class="nav-label">Hỗ trợ</div>
-                <a class="nav-item" onclick="showToast('📞 0705172524 (Mr.Hai) · 0343394931 (Ms.Thảo) · 📧 blooming.fsc@gmail.com','info')"><i class="fas fa-headset"></i> Hỗ trợ</a>
-                <a class="nav-item" onclick="showToast('✨ BLOOMING Minishow · Tổ PDP - FPT School Cầu Giấy ✨','info')"><i class="fas fa-info-circle"></i> Về sự kiện</a>
-            </nav>
-        </div>
-        <div class="sidebar-footer">© BLOOMING Production · v4.0</div>
-    </div>
-    <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
     <!-- ===== TOAST ===== -->
     <div id="toast"></div>
@@ -3515,32 +3434,34 @@
         let couponEffectiveMax = 999;
         let couponUserUsedCount = 0;
 
-        // Booking payment state
+        // Booking state
         let lastBookingData = null;
+        let bookingGateOpen = false;
 
-        // DOM refs
+        // Pending orders
+        let selectedOrderKeys = new Set();
+        let allOrdersData = [];
+
+        // DOM shortcuts
         const $ = id => document.getElementById(id);
-        const introPage = $('introPage');
-        const mainContent = $('mainContent');
-        const sidebar = $('sidebar');
-        const overlay = $('sidebarOverlay');
-        const toastEl = $('toast');
 
         // ─── TOAST ──────────────────────────────────────────────────
         function showToast(msg, type = 'info', duration = 2000) {
             clearTimeout(toastTimer);
             const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-triangle-exclamation',
-            info: 'fa-circle-info' };
-            toastEl.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
-            toastEl.className = type;
-            toastEl.classList.add('show');
-            toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, duration);
+                info: 'fa-circle-info' };
+            const el = $('toast');
+            el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+            el.className = type;
+            el.classList.add('show');
+            toastTimer = setTimeout(() => { el.classList.remove('show'); }, duration);
         }
 
         // ─── SIDEBAR ──────────────────────────────────────────────
         function toggleSidebar() {
             if (window.innerWidth >= 769) return;
-            const isOpen = sidebar.classList.contains('open');
+            const sidebar = $('sidebar');
+            const overlay = $('sidebarOverlay');
             sidebar.classList.toggle('open');
             overlay.classList.toggle('show');
         }
@@ -3564,8 +3485,12 @@
             if (tab === 'profile') loadProfile();
             if (tab === 'experience') loadExperience();
 
-            if (window.innerWidth < 768) { sidebar.classList.remove('open');
-                overlay.classList.remove('show'); }
+            if (window.innerWidth < 768) {
+                const sidebar = $('sidebar');
+                const overlay = $('sidebarOverlay');
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+            }
         }
 
         // ─── FAVICON ──────────────────────────────────────────────
@@ -3576,7 +3501,7 @@
                     const link = document.getElementById('faviconLink');
                     if (link) link.href = url;
                 }
-            }).catch(err => console.warn('Không thể tải favicon:', err));
+            }).catch(() => {});
         }
 
         // ─── AUTH ──────────────────────────────────────────────────
@@ -3600,8 +3525,11 @@
                 else el.classList.remove('hidden-nav');
             });
             $('sBadge').textContent = '0';
-            introPage.style.display = 'flex';
-            mainContent.style.display = 'none';
+            const intro = $('introPage');
+            intro.style.display = 'flex';
+            intro.classList.remove('hidden');
+            const main = $('mainContent');
+            main.style.display = 'flex';
             const grid = $('introActionGrid');
             if (grid) grid.style.display = 'none';
             clearAppliedCoupon();
@@ -3627,8 +3555,11 @@
 
             document.querySelectorAll('.sidebar-nav .nav-item').forEach(el => el.classList.remove('hidden-nav'));
 
-            introPage.style.display = 'none';
-            mainContent.style.display = 'flex';
+            const intro = $('introPage');
+            intro.classList.add('hidden');
+            setTimeout(() => { intro.style.display = 'none'; }, 800);
+            const main = $('mainContent');
+            main.style.display = 'flex';
 
             const grid = $('introActionGrid');
             if (grid) grid.style.display = 'grid';
@@ -3771,26 +3702,24 @@
         }
 
         function switchAuthTab(tab) {
-            const tl = $('authTabLogin');
-            const tr = $('authTabRegister');
-            const lf = $('loginForm');
-            const rf = $('registerForm');
-            const title = $('authTitle');
-            const sub = $('authSub');
+            const tl = $('authTabLogin'),
+                tr = $('authTabRegister');
+            const lf = $('loginForm'),
+                rf = $('registerForm');
             if (tab === 'login') {
                 tl.className = 'active';
                 tr.className = '';
                 lf.style.display = 'block';
                 rf.style.display = 'none';
-                title.textContent = 'Chào mừng trở lại';
-                sub.textContent = 'Đăng nhập bằng SĐT hoặc quét QR';
+                $('authTitle').textContent = 'Chào mừng trở lại';
+                $('authSub').textContent = 'Đăng nhập bằng SĐT hoặc quét QR';
             } else {
                 tr.className = 'active';
                 tl.className = '';
                 rf.style.display = 'block';
                 lf.style.display = 'none';
-                title.textContent = 'Tạo tài khoản';
-                sub.textContent = 'Tham gia BLOOMING ngay hôm nay';
+                $('authTitle').textContent = 'Tạo tài khoản';
+                $('authSub').textContent = 'Tham gia BLOOMING ngay hôm nay';
             }
         }
 
@@ -3812,8 +3741,7 @@
             db.ref('tickets/' + id).once('value', snap => {
                 const t = snap.val();
                 if (t) {
-                    const displayCode = t.assignedCode || 'Chưa có mã (admin sẽ gán)';
-                    $('editTicketCode').value = displayCode;
+                    $('editTicketCode').value = t.assignedCode || 'Chưa có mã (admin sẽ gán)';
                     $('editTicketName').value = t.name || '';
                     $('editTicketPhone').value = t.phone || '';
                 }
@@ -4065,8 +3993,6 @@
         }
 
         // ─── LOAD SETTINGS ──────────────────────────────────────
-        let bookingGateOpen = false;
-
         function loadSettings() {
             db.ref('settings/ticket').on('value', snap => {
                 const s = snap.val() || {};
@@ -4079,11 +4005,8 @@
                 }
                 $('bPriceDisplay').textContent = ticketPrice.toLocaleString('vi-VN') + 'đ';
                 updateQtyMaxDisplay();
-                if (appliedCoupon) {
-                    recalcCouponEffectiveMax();
-                } else {
-                    updateBookingTotal();
-                }
+                if (appliedCoupon) recalcCouponEffectiveMax();
+                else updateBookingTotal();
                 updatePriceDetail();
             });
 
@@ -4117,9 +4040,6 @@
                     transferContentPrefix: info.transferContentPrefix || 'BLOOMING',
                     bankName: bankNameInput
                 };
-                $('bankName').textContent = info.accountName || 'N/A';
-                $('bankNumber').textContent = info.accountNumber || 'N/A';
-                $('bankBank').textContent = bankNameInput || 'N/A';
                 $('psBankName').textContent = info.accountName || 'N/A';
                 $('psBankNumber').textContent = info.accountNumber || 'N/A';
                 $('psBankBank').textContent = bankNameInput || 'N/A';
@@ -4127,9 +4047,7 @@
                     db.ref('settings/bankTransferInfo/bankCode').set(bankCode);
                 }
                 updateBookingTotal();
-                if ($('pendingPaymentSection').style.display !== 'none') {
-                    updatePendingOrdersUI();
-                }
+                if ($('pendingPaymentSection').style.display !== 'none') updatePendingOrdersUI();
             });
 
             db.ref('tickets').on('value', snap => {
@@ -4200,7 +4118,7 @@
             }
         }
 
-        // ─── TRANSFER CONTENT HELPER ─────────────────────────────
+        // ─── TRANSFER CONTENT ─────────────────────────────────────
         function getTransferSuffix(createdAt) {
             if (!createdAt) {
                 const now = new Date();
@@ -4220,11 +4138,8 @@
         }
 
         // ─── COUPON LOGIC ──────────────────────────────────────────
-
         async function getAvailableTicketCodes(couponData) {
-            if (!couponData || !couponData.allowedTicketCodes || couponData.allowedTicketCodes.length === 0) {
-                return [];
-            }
+            if (!couponData || !couponData.allowedTicketCodes || couponData.allowedTicketCodes.length === 0) return [];
             const allowedSet = new Set(couponData.allowedTicketCodes);
             const snap = await db.ref('settings/ticketCodes').once('value');
             const allCodes = snap.val() || {};
@@ -4244,45 +4159,24 @@
             const snap = await db.ref('tickets').once('value');
             snap.forEach(child => {
                 const t = child.val();
-                if (t.couponCode === couponCode && t.uid === uid) {
-                    count++;
-                }
+                if (t.couponCode === couponCode && t.uid === uid) count++;
             });
             return count;
         }
 
         async function computeEffectiveMax(couponData, uid) {
             if (!couponData) return maxQtyGlobal;
-
             const maxPerOrder = couponData.maxPerOrder !== undefined && couponData.maxPerOrder !== null ?
                 parseInt(couponData.maxPerOrder) : null;
             const maxPerAccount = couponData.maxPerAccount !== undefined && couponData.maxPerAccount !== null ?
                 parseInt(couponData.maxPerAccount) : null;
-
-            if (maxPerOrder === null && maxPerAccount === null) {
-                return maxQtyGlobal;
-            }
-
+            if (maxPerOrder === null && maxPerAccount === null) return maxQtyGlobal;
             let used = 0;
-            if (maxPerAccount !== null && uid) {
-                used = await countUserCouponUsage(couponData.code, uid);
-                couponUserUsedCount = used;
-            }
-
+            if (maxPerAccount !== null && uid) used = await countUserCouponUsage(couponData.code, uid);
             let effective = maxQtyGlobal;
-
-            if (maxPerOrder !== null) {
-                effective = Math.min(effective, maxPerOrder);
-            }
-
-            if (maxPerAccount !== null) {
-                const remaining = Math.max(0, maxPerAccount - used);
-                effective = Math.min(effective, remaining);
-            }
-
-            if (effective < 1) effective = 0;
-
-            return effective;
+            if (maxPerOrder !== null) effective = Math.min(effective, maxPerOrder);
+            if (maxPerAccount !== null) effective = Math.min(effective, Math.max(0, maxPerAccount - used));
+            return effective < 1 ? 0 : effective;
         }
 
         async function refreshCouponAssignment() {
@@ -4325,14 +4219,12 @@
 
             let displayMax = maxQtyGlobal;
             let isCoupon = false;
-            let remaining = 0;
 
             if (appliedCoupon) {
                 const effective = couponEffectiveMax;
                 if (effective !== undefined && effective !== null && effective >= 0) {
                     displayMax = effective;
                     isCoupon = true;
-                    remaining = Math.max(0, displayMax);
                 } else {
                     displayMax = maxQtyGlobal;
                 }
@@ -4342,15 +4234,9 @@
 
             qtyInput.max = Math.max(1, displayMax);
             let currentVal = parseInt(qtyInput.value) || 1;
-            if (currentVal > displayMax) {
-                qtyInput.value = Math.max(1, displayMax);
-            }
-            if (displayMax <= 0) {
-                qtyInput.value = 0;
-                qtyInput.disabled = true;
-            } else {
-                qtyInput.disabled = false;
-            }
+            if (currentVal > displayMax) qtyInput.value = Math.max(1, displayMax);
+            if (displayMax <= 0) { qtyInput.value = 0;
+                qtyInput.disabled = true; } else { qtyInput.disabled = false; }
 
             maxDisplay.textContent = displayMax > 0 ? displayMax : 0;
 
@@ -4371,11 +4257,8 @@
             const val = parseInt(qtyInput.value) || 0;
             decBtn.disabled = val <= 1;
             incBtn.disabled = val >= displayMax || displayMax <= 0;
-
-            if (displayMax <= 0) {
-                decBtn.disabled = true;
-                incBtn.disabled = true;
-            }
+            if (displayMax <= 0) { decBtn.disabled = true;
+                incBtn.disabled = true; }
 
             await refreshCouponAssignment();
             updatePriceDetail();
@@ -4388,10 +4271,8 @@
                 updateBookingTotal();
                 return;
             }
-
             const effective = await computeEffectiveMax(appliedCoupon, currentUser.uid);
             couponEffectiveMax = effective;
-
             await updateQtyMaxDisplay();
             updateBookingTotal();
 
@@ -4412,9 +4293,6 @@
                             <div class="coupon-detail">${appliedCoupon.description || 'Chương trình ưu đãi'}</div>
                             <div class="coupon-detail">Còn <strong>${effective}</strong> vé có thể đặt với mã này.</div>
                         `;
-                    if (appliedCoupon.allowedTicketCodes && appliedCoupon.allowedTicketCodes.length > 0) {
-                        // keep
-                    }
                 }
             }
             updatePriceDetail();
@@ -4435,13 +4313,11 @@
             $('couponAutoAssignNotice').classList.add('hidden');
             $('couponCodeAssignment').style.display = 'none';
             $('couponAssignmentCodes').innerHTML = '';
-
             const qtyInput = $('bQty');
             qtyInput.disabled = false;
             qtyInput.max = maxQtyGlobal;
             if (parseInt(qtyInput.value) > maxQtyGlobal) qtyInput.value = Math.max(1, maxQtyGlobal);
             if (maxQtyGlobal <= 0) qtyInput.value = 0;
-
             updateQtyMaxDisplay();
             updateBookingTotal();
             updatePriceDetail();
@@ -4485,9 +4361,7 @@
             } else {
                 $('couponAutoAssignNotice').classList.add('hidden');
             }
-
             $('couponRemoveBtn').classList.remove('hidden');
-
             updatePriceDetail();
         }
 
@@ -4584,7 +4458,6 @@
                         ${extraHtml}
                         <div class="coupon-detail">Nhấn "Áp dụng" để sử dụng.</div>
                     `;
-
                 return { key: couponKey, ...couponData };
 
             } catch (err) {
@@ -4637,7 +4510,6 @@
                 discountAmount = originalPrice - finalPricePerTicket;
             }
 
-            const totalOriginal = originalPrice * qty;
             const totalFinal = finalPricePerTicket * qty;
 
             $('pdOriginalPrice').textContent = originalPrice.toLocaleString('vi-VN') + 'đ';
@@ -4663,11 +4535,10 @@
             $('bTotal').textContent = totalFinal.toLocaleString('vi-VN') + 'đ';
         }
 
-        // ─── BOOKING ──────────────────────────────────────────────
         function updateBookingTotal() {
             const qty = parseInt($('bQty').value) || 1;
             let amount = qty * ticketPrice;
-            if (appliedCoupon) { amount = qty * couponFinalPrice; }
+            if (appliedCoupon) amount = qty * couponFinalPrice;
             $('bTotal').textContent = amount.toLocaleString('vi-VN') + 'đ';
             updatePriceDetail();
         }
@@ -4709,7 +4580,6 @@
             zeroEl.style.display = 'block';
             $('zeroSuccessDetail').textContent =
                 `Đã đặt thành công ${qty} vé. Chuyển hướng đến vé của bạn...`;
-
             setTimeout(() => {
                 switchTab('my-tickets');
                 setTimeout(() => {
@@ -4830,9 +4700,7 @@
                     if (appliedCoupon) {
                         ticketData.note =
                             `Áp dụng coupon ${appliedCoupon.code} (giảm ${appliedCoupon.discountType === 'percent' ? appliedCoupon.discountValue + '%' : appliedCoupon.discountValue + 'đ'})`;
-                        if (assignedCode) {
-                            ticketData.note += ` · Mã vé: ${assignedCode}`;
-                        }
+                        if (assignedCode) ticketData.note += ` · Mã vé: ${assignedCode}`;
                     }
                     if (totalAmount === 0) {
                         ticketData.activityLog.push({ type: 'payment_auto', timestamp: now,
@@ -4989,7 +4857,6 @@
             $('bQty').value = 1;
             updateBookingTotal();
             updatePriceDetail();
-
             $('bMsg').classList.remove('show');
             $('bMsg').textContent = '';
         }
@@ -5047,12 +4914,7 @@
         }
 
         // ─── PENDING ORDERS UI ──────────────────────────────────
-        let selectedOrderKeys = new Set();
-        let allOrdersData = [];
-
-        function getOrderKey(createdAt) {
-            return createdAt || 'unknown';
-        }
+        function getOrderKey(createdAt) { return createdAt || 'unknown'; }
 
         function formatOrderTime(createdAt) {
             if (!createdAt) return 'Không rõ';
@@ -5061,15 +4923,6 @@
                 const pad = n => String(n).padStart(2, '0');
                 return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
             } catch (e) { return createdAt; }
-        }
-
-        function getTimeSuffix(createdAt) {
-            if (!createdAt) return '00000000000000';
-            try {
-                const d = new Date(createdAt);
-                const pad = n => String(n).padStart(2, '0');
-                return `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}${pad(d.getDate())}${pad(d.getMonth()+1)}${d.getFullYear()}`;
-            } catch (e) { return '00000000000000'; }
         }
 
         function updatePendingOrdersUI() {
@@ -5182,11 +5035,8 @@
                     if (cb) {
                         cb.checked = !cb.checked;
                         const key = cb.dataset.key;
-                        if (cb.checked) {
-                            selectedOrderKeys.add(key);
-                        } else {
-                            selectedOrderKeys.delete(key);
-                        }
+                        if (cb.checked) selectedOrderKeys.add(key);
+                        else selectedOrderKeys.delete(key);
                         updatePendingUIState();
                         autoGeneratePendingQR();
                     }
@@ -5197,11 +5047,8 @@
                 cb.addEventListener('change', function(e) {
                     e.stopPropagation();
                     const key = this.dataset.key;
-                    if (this.checked) {
-                        selectedOrderKeys.add(key);
-                    } else {
-                        selectedOrderKeys.delete(key);
-                    }
+                    if (this.checked) selectedOrderKeys.add(key);
+                    else selectedOrderKeys.delete(key);
                     updatePendingUIState();
                     autoGeneratePendingQR();
                 });
@@ -5215,11 +5062,8 @@
                     if (details) {
                         details.classList.toggle('open');
                         const icon = this.querySelector('i');
-                        if (details.classList.contains('open')) {
-                            icon.className = 'fas fa-chevron-up';
-                        } else {
-                            icon.className = 'fas fa-chevron-down';
-                        }
+                        icon.className = details.classList.contains('open') ? 'fas fa-chevron-up' :
+                            'fas fa-chevron-down';
                     }
                 });
             });
@@ -5228,11 +5072,8 @@
                 e.stopPropagation();
                 const allKeys = allOrdersData.map(o => o.key);
                 const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
-                if (allSelected) {
-                    selectedOrderKeys.clear();
-                } else {
-                    for (const k of allKeys) selectedOrderKeys.add(k);
-                }
+                if (allSelected) selectedOrderKeys.clear();
+                else { for (const k of allKeys) selectedOrderKeys.add(k); }
                 document.querySelectorAll('.order-checkbox').forEach(cb => {
                     cb.checked = selectedOrderKeys.has(cb.dataset.key);
                 });
@@ -5241,19 +5082,14 @@
             };
 
             const pendingNote = $('pendingNote');
-            if (pendingTickets.length > 0) {
-                pendingNote.style.display = 'flex';
-            } else {
-                pendingNote.style.display = 'none';
-            }
+            if (pendingTickets.length > 0) pendingNote.style.display = 'flex';
+            else pendingNote.style.display = 'none';
 
             updatePendingUIState();
         }
 
         function updatePendingUIState() {
             const selectAllBtn = $('selectAllPendingBtn');
-            const totalSelected = selectedOrderKeys.size;
-
             const allKeys = allOrdersData.map(o => o.key);
             const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
             if (allSelected) {
@@ -5263,10 +5099,7 @@
                 selectAllBtn.innerHTML = '<i class="fas fa-check-double"></i> Chọn tất cả';
                 selectAllBtn.classList.remove('active');
             }
-
-            if (totalSelected === 0) {
-                $('pendingPaymentResult').classList.remove('show');
-            }
+            if (selectedOrderKeys.size === 0) $('pendingPaymentResult').classList.remove('show');
         }
 
         function autoGeneratePendingQR() {
@@ -5279,18 +5112,10 @@
 
         function generatePendingQR() {
             const resultDiv = $('pendingPaymentResult');
-
-            if (selectedOrderKeys.size === 0) {
-                resultDiv.classList.remove('show');
-                return;
-            }
+            if (selectedOrderKeys.size === 0) { resultDiv.classList.remove('show'); return; }
 
             const selectedOrders = allOrdersData.filter(o => selectedOrderKeys.has(o.key));
-
-            if (selectedOrders.length === 0) {
-                resultDiv.classList.remove('show');
-                return;
-            }
+            if (selectedOrders.length === 0) { resultDiv.classList.remove('show'); return; }
 
             let totalAmount = 0;
             let totalUnpaid = 0;
@@ -5311,15 +5136,12 @@
             const phone = currentUser?.phone?.replace(/\D/g, '') || 'USER';
 
             let transferContent;
-            let isAll = false;
-
             const allKeys = allOrdersData.map(o => o.key);
             const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
 
             if (allSelected && selectedOrders.length > 1) {
                 const combinedSuffix = getTransferSuffix(new Date().toISOString());
                 transferContent = `${prefix}${phone}x${totalUnpaid}-${combinedSuffix}`;
-                isAll = true;
             } else if (selectedOrders.length === 1) {
                 const order = selectedOrders[0];
                 const suffix = getTransferSuffix(order.createdAt);
@@ -5327,7 +5149,6 @@
             } else {
                 const combinedSuffix = getTransferSuffix(new Date().toISOString());
                 transferContent = `${prefix}${phone}x${totalUnpaid}-${combinedSuffix}`;
-                isAll = true;
             }
 
             const qrUrl = generateVietQR(totalAmount, transferContent);
@@ -5349,8 +5170,8 @@
             const listHtml = orderInfos.map(o =>
                 `<span class="item">${o.time} · ${o.count} vé · ${o.amount.toLocaleString('vi-VN')}đ</span>`
             ).join(' ');
-            $('pendingResultOrderList').innerHTML = listHtml + (isAll ? ' <span class="item" style="color:var(--gold);font-weight:600;">(Tất cả)</span>' :
-                '');
+            $('pendingResultOrderList').innerHTML = listHtml + (allSelected && selectedOrders.length > 1 ?
+                ' <span class="item" style="color:var(--gold);font-weight:600;">(Tất cả)</span>' : '');
 
             resultDiv.classList.add('show');
 
@@ -5445,9 +5266,8 @@
                 ticketPrice;
             const originalPrice = ticket.originalPrice !== undefined && ticket.originalPrice !== null ? ticket
                 .originalPrice : ticketPrice;
-
-            let couponInfo = ticket.couponCode || '—';
-            let assignedInfo = hasCode ? ticket.assignedCode : 'Chưa có';
+            const couponInfo = ticket.couponCode || '—';
+            const assignedInfo = hasCode ? ticket.assignedCode : 'Chưa có';
 
             card.innerHTML = `
                     <div class="status ${statusClass}">${statusText}</div>
@@ -5813,8 +5633,6 @@
                 updatePriceDetail();
             });
 
-            overlay.addEventListener('click', toggleSidebar);
-
             document.querySelectorAll('.modal-overlay').forEach(el => {
                 el.addEventListener('click', function(e) {
                     if (e.target === this) {
@@ -5832,7 +5650,11 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
-                    if (sidebar.classList.contains('open') && window.innerWidth < 769) toggleSidebar();
+                    if (window.innerWidth < 769) {
+                        const sidebar = $('sidebar');
+                        const overlay = $('sidebarOverlay');
+                        if (sidebar.classList.contains('open')) toggleSidebar();
+                    }
                 }
             });
 
@@ -5844,6 +5666,8 @@
 
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 769) {
+                const sidebar = $('sidebar');
+                const overlay = $('sidebarOverlay');
                 sidebar.classList.remove('open');
                 overlay.classList.remove('show');
             }
