@@ -8,18 +8,12 @@
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js">
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js">
-    </script>
-    <script src="https://unpkg.com/html5-qrcode">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
-    </script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* ===== RESET & ROOT ===== */
         *,
@@ -60,6 +54,77 @@
         ::-webkit-scrollbar-thumb {
             background: var(--gold-glow);
             border-radius: 10px;
+        }
+
+        /* ===== TOAST (pop-up từ dưới lên) ===== */
+        #toastContainer {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            width: auto;
+            max-width: 92%;
+            min-width: 280px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast-item {
+            pointer-events: auto;
+            padding: 16px 28px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #ffffff;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transform: translateY(120%);
+            opacity: 0;
+            transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease;
+            width: 100%;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .toast-item.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-item.hide {
+            transform: translateY(120%);
+            opacity: 0;
+        }
+        .toast-item i {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .toast-item.success {
+            background: #10b981;
+            /* xanh lá đậm, nổi bật */
+            border-color: #34d399;
+        }
+        .toast-item.error {
+            background: #ef4444;
+            /* đỏ tươi */
+            border-color: #f87171;
+        }
+        .toast-item.warning {
+            background: #f59e0b;
+            /* vàng cam đậm */
+            border-color: #fbbf24;
+            color: #1f2937;
+        }
+        .toast-item.warning i {
+            color: #1f2937;
+        }
+        .toast-item.info {
+            background: #3b82f6;
+            /* xanh dương sáng */
+            border-color: #60a5fa;
         }
 
         /* ===== LAYOUT CHÍNH ===== */
@@ -808,278 +873,6 @@
                 opacity: 1;
                 transform: translateY(0);
             }
-        }
-
-        /* ===== TOAST ===== */
-        #toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 16px 32px;
-            border-radius: 16px;
-            color: #fff;
-            font-weight: 600;
-            z-index: 200;
-            box-shadow: 0 16px 56px rgba(0, 0, 0, 0.6);
-            transform: translateY(120%);
-            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-            max-width: 460px;
-            font-size: 0.9rem;
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            pointer-events: none;
-        }
-        #toast.show {
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-        #toast.success {
-            background: rgba(16, 185, 129, 0.92);
-        }
-        #toast.error {
-            background: rgba(239, 68, 68, 0.92);
-        }
-        #toast.warning {
-            background: rgba(251, 191, 36, 0.92);
-            color: #0b1628;
-        }
-        #toast.info {
-            background: rgba(59, 130, 246, 0.92);
-        }
-        #toast i {
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
-
-        /* ===== MODALS ===== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(16px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-        .modal-overlay.open {
-            opacity: 1;
-            visibility: visible;
-        }
-        .modal-box {
-            background: rgba(18, 31, 56, 0.97);
-            backdrop-filter: blur(24px);
-            border-radius: 28px;
-            padding: 34px 32px;
-            max-width: 500px;
-            width: 100%;
-            max-height: 95vh;
-            overflow-y: auto;
-            border: 1px solid var(--glass-border);
-            transform: scale(0.94) translateY(12px);
-            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-            position: relative;
-        }
-        .modal-overlay.open .modal-box {
-            transform: scale(1) translateY(0);
-        }
-        .modal-box .close-btn {
-            position: absolute;
-            top: 16px;
-            right: 20px;
-            font-size: 28px;
-            color: rgba(255, 255, 255, 0.3);
-            cursor: pointer;
-            transition: color 0.25s;
-            background: none;
-            border: none;
-            line-height: 1;
-        }
-        .modal-box .close-btn:hover {
-            color: var(--rose);
-        }
-        .modal-box h2 {
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.6rem;
-            text-align: center;
-            margin-bottom: 4px;
-        }
-        .modal-box .sub {
-            color: rgba(255, 255, 255, 0.6);
-            text-align: center;
-            font-size: 0.85rem;
-            margin-bottom: 20px;
-        }
-        .modal-box .input-field {
-            background: var(--glass);
-            border: 2px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 12px 16px;
-            width: 100%;
-            color: #fff;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
-        }
-        .modal-box .input-field:focus {
-            border-color: var(--gold);
-            outline: none;
-            background: rgba(255, 255, 255, 0.06);
-            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.04);
-        }
-        .modal-box .input-field::placeholder {
-            color: rgba(255, 255, 255, 0.3);
-        }
-        .modal-box .input-field:read-only {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-        .modal-box label {
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 500;
-            font-size: 0.8rem;
-            display: block;
-            margin-bottom: 4px;
-        }
-        .modal-box .auth-tabs {
-            display: flex;
-            border-bottom: 1px solid var(--glass-border);
-            margin-bottom: 20px;
-        }
-        .modal-box .auth-tabs button {
-            flex: 1;
-            padding: 12px;
-            text-align: center;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.4);
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-        .modal-box .auth-tabs button.active {
-            color: var(--gold);
-            border-bottom-color: var(--gold);
-        }
-        .modal-box .divider {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin: 14px 0;
-        }
-        .modal-box .divider::before,
-        .modal-box .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--glass-border);
-        }
-        .modal-box .divider span {
-            color: rgba(255, 255, 255, 0.2);
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .modal-box .btn-gold {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: #0b1628;
-            font-weight: 700;
-            padding: 14px 32px;
-            border-radius: 60px;
-            border: none;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
-            box-shadow: var(--shadow-gold);
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .modal-box .btn-gold:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
-        }
-        .modal-box .btn-gold:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-        .modal-box .btn-outline {
-            background: transparent;
-            border: 2px solid rgba(201, 168, 76, 0.2);
-            color: var(--gold);
-            font-weight: 600;
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-        }
-        .modal-box .btn-outline:hover {
-            background: rgba(201, 168, 76, 0.04);
-            border-color: var(--gold);
-        }
-        .msg-box {
-            padding: 12px 16px;
-            border-radius: 12px;
-            margin-top: 12px;
-            display: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        .msg-box.show {
-            display: block;
-        }
-        .msg-box.success {
-            background: rgba(16, 185, 129, 0.08);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.1);
-        }
-        .msg-box.error {
-            background: rgba(239, 68, 68, 0.08);
-            color: #f87171;
-            border: 1px solid rgba(239, 68, 68, 0.1);
-        }
-        .msg-box.warning {
-            background: rgba(251, 191, 36, 0.06);
-            color: #fbbf24;
-            border: 1px solid rgba(251, 191, 36, 0.08);
-        }
-
-        /* ===== QR READER ===== */
-        #qr-reader {
-            width: 100%;
-            border-radius: 18px;
-            overflow: hidden;
-            background: #000;
-        }
-        #qr-reader video {
-            border-radius: 18px;
-        }
-        .qr-status {
-            text-align: center;
-            padding: 12px 16px;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 12px;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.85rem;
-            margin-top: 12px;
         }
 
         /* ===== BOOKING CARD ===== */
@@ -2855,6 +2648,234 @@
             background-clip: text;
         }
 
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: rgba(18, 31, 56, 0.97);
+            backdrop-filter: blur(24px);
+            border-radius: 28px;
+            padding: 34px 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 95vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+        .modal-overlay.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .modal-box .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: color 0.25s;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .modal-box .close-btn:hover {
+            color: var(--rose);
+        }
+        .modal-box h2 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .modal-box .sub {
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .modal-box .input-field {
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #fff;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .modal-box .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.04);
+        }
+        .modal-box .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .modal-box .input-field:read-only {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .modal-box label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .modal-box .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+        }
+        .modal-box .auth-tabs button {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .modal-box .auth-tabs button.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+        .modal-box .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0;
+        }
+        .modal-box .divider::before,
+        .modal-box .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+        .modal-box .divider span {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .modal-box .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0b1628;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: var(--shadow-gold);
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .modal-box .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, 0.2);
+        }
+        .modal-box .btn-gold:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .modal-box .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(201, 168, 76, 0.2);
+            color: var(--gold);
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .modal-box .btn-outline:hover {
+            background: rgba(201, 168, 76, 0.04);
+            border-color: var(--gold);
+        }
+        .msg-box {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .msg-box.show {
+            display: block;
+        }
+        .msg-box.success {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        .msg-box.error {
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+        .msg-box.warning {
+            background: rgba(251, 191, 36, 0.06);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.08);
+        }
+
+        /* ===== QR READER ===== */
+        #qr-reader {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #000;
+        }
+        #qr-reader video {
+            border-radius: 18px;
+        }
+        .qr-status {
+            text-align: center;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+
         /* ===== RESPONSIVE SIDEBAR TOGGLE ===== */
         @media (max-width: 768px) {
             #sidebarOverlay {
@@ -2884,18 +2905,21 @@
             <h1>BLOOMING</h1>
             <p class="sub">✨ Glowing Happiness ✨</p>
             <p class="tagline"><strong>Minishow thường niên</strong> do Tổ PDP - FPT School Cầu Giấy tổ chức.<br />Nơi hội tụ tài năng, âm nhạc và nghệ thuật.</p>
-            <div class="intro-grid" id="introGrid">
+            <div class="intro-grid">
                 <div class="item"><i class="fas fa-calendar-alt"></i><div class="label">Thời gian</div><div class="value" id="introDate">Đang tải...</div></div>
                 <div class="item"><i class="fas fa-map-marker-alt"></i><div class="label">Địa điểm</div><div class="value" id="introLocation">Đang tải...</div></div>
                 <div class="item"><i class="fas fa-users"></i><div class="label">Đơn vị</div><div class="value">Tổ PDP</div></div>
                 <div class="item"><i class="fas fa-ticket-alt"></i><div class="label">Hình thức</div><div class="value">Vé online</div></div>
             </div>
-            <div class="intro-actions" id="introActions">
+            <div class="intro-actions">
                 <button class="btn-primary" onclick="openAuthModal('login')"><i class="fas fa-sign-in-alt"></i> Đăng nhập</button>
                 <button class="btn-secondary" onclick="openAuthModal('register')"><i class="fas fa-user-plus"></i> Đăng ký</button>
             </div>
         </div>
     </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div id="toastContainer"></div>
 
     <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
     <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -3257,9 +3281,6 @@
         </main>
     </div>
 
-    <!-- ===== TOAST ===== -->
-    <div id="toast"></div>
-
     <!-- ===== MODALS ===== -->
 
     <!-- Auth Modal -->
@@ -3273,8 +3294,8 @@
                 <button id="authTabRegister" onclick="switchAuthTab('register')">Đăng ký</button>
             </div>
             <form id="loginForm">
-                <div style="margin-bottom:10px;"><label>Số điện thoại</label><input type="tel" id="loginPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
-                <div style="margin-bottom:10px;"><label>Mật khẩu</label><input type="password" id="loginPassword" class="input-field" required placeholder="Nhập mật khẩu" /></div>
+                <div style="margin-bottom:10px;"><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="loginPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
+                <div style="margin-bottom:10px;"><label>Mật khẩu <span style="color:#ef4444;">*</span></label><input type="password" id="loginPassword" class="input-field" required placeholder="Nhập mật khẩu" /></div>
                 <button type="submit" class="btn-gold"><i class="fas fa-sign-in-alt mr-2"></i> Đăng nhập</button>
                 <div class="divider"><span>Hoặc</span></div>
                 <button type="button" onclick="openQrScanner()" class="btn-outline"><i class="fas fa-qrcode mr-2"></i> Quét QR đăng nhập</button>
@@ -3284,10 +3305,10 @@
                 <div id="loginMsg" class="msg-box"></div>
             </form>
             <form id="registerForm" style="display:none;">
-                <div style="margin-bottom:8px;"><label>Họ và tên</label><input type="text" id="regName" class="input-field" required placeholder="Nhập họ tên" /></div>
+                <div style="margin-bottom:8px;"><label>Họ và tên <span style="color:#ef4444;">*</span></label><input type="text" id="regName" class="input-field" required placeholder="Nhập họ tên" /></div>
                 <div style="margin-bottom:8px;"><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="regPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
-                <div style="margin-bottom:8px;"><label>Email</label><input type="email" id="regEmail" class="input-field" required placeholder="Nhập email" /></div>
-                <div style="margin-bottom:10px;"><label>Mật khẩu</label><input type="password" id="regPassword" class="input-field" required placeholder="Ít nhất 6 ký tự" /></div>
+                <div style="margin-bottom:8px;"><label>Email <span style="color:#ef4444;">*</span></label><input type="email" id="regEmail" class="input-field" required placeholder="Nhập email" /></div>
+                <div style="margin-bottom:10px;"><label>Mật khẩu <span style="color:#ef4444;">*</span></label><input type="password" id="regPassword" class="input-field" required placeholder="Ít nhất 6 ký tự" /></div>
                 <button type="submit" class="btn-gold"><i class="fas fa-user-plus mr-2"></i> Đăng ký</button>
                 <div id="regMsg" class="msg-box"></div>
             </form>
@@ -3301,7 +3322,7 @@
             <h2>Đặt lại mật khẩu</h2>
             <div class="sub">Nhập SĐT, admin sẽ hỗ trợ bạn</div>
             <form id="forgotForm">
-                <div style="margin-bottom:12px;"><label>Số điện thoại</label><input type="tel" id="forgotPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
+                <div style="margin-bottom:12px;"><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="forgotPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
                 <button type="submit" class="btn-gold"><i class="fas fa-paper-plane mr-2"></i> Gửi yêu cầu</button>
                 <div id="forgotMsg" class="msg-box"></div>
             </form>
@@ -3425,36 +3446,61 @@
         let qrScanned = false;
         let qrPendingUser = null;
         let qrPendingTicket = null;
-        let toastTimer = null;
 
-        // Coupon state
         let appliedCoupon = null;
-        let couponOriginalPrice = 0;
         let couponFinalPrice = 0;
         let couponEffectiveMax = 999;
-        let couponUserUsedCount = 0;
 
-        // Booking state
         let lastBookingData = null;
         let bookingGateOpen = false;
-
-        // Pending orders
         let selectedOrderKeys = new Set();
         let allOrdersData = [];
 
-        // DOM shortcuts
         const $ = id => document.getElementById(id);
 
-        // ─── TOAST ──────────────────────────────────────────────────
-        function showToast(msg, type = 'info', duration = 2000) {
-            clearTimeout(toastTimer);
-            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-triangle-exclamation',
-                info: 'fa-circle-info' };
-            const el = $('toast');
-            el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
-            el.className = type;
-            el.classList.add('show');
-            toastTimer = setTimeout(() => { el.classList.remove('show'); }, duration);
+        // ─── TOAST SYSTEM (pop-up từ dưới lên) ──────────────────
+        function showToast(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast-item ${type}`;
+
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const icon = icons[type] || icons.info;
+
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Trigger show animation
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            // Auto hide
+            const hideTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 450);
+            }, duration);
+
+            // Click to dismiss early
+            toast.addEventListener('click', () => {
+                clearTimeout(hideTimeout);
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 450);
+            });
         }
 
         // ─── SIDEBAR ──────────────────────────────────────────────
@@ -3569,8 +3615,8 @@
             loadProfile();
             loadExperience();
             switchTab('intro');
-            showToast(`Chào mừng, ${name}!`, 'success', 2000);
             resetBookingForm();
+            showToast(`Chào mừng, ${name}!`, 'success');
         }
 
         async function handleLogin(e) {
@@ -3658,7 +3704,7 @@
             clearAppliedCoupon();
             resetBookingForm();
             applyGuestUI();
-            showToast('Đã đăng xuất', 'info', 2000);
+            showToast('Đã đăng xuất', 'info');
         }
 
         async function handleForgotPassword(e) {
@@ -3808,10 +3854,10 @@
                             '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Sẵn sàng. Đưa mã QR vào khung.'; })
                     .catch(err => { $('qrStatus').innerHTML =
                             `<i class="fas fa-exclamation-triangle mr-2" style="color:#ef4444;"></i> Lỗi camera: ${err.message || 'Kiểm tra quyền truy cập.'}`;
-                        showToast('Không thể truy cập camera.', 'error', 2000); });
+                        showToast('Không thể truy cập camera.', 'error'); });
             } catch (e) {
                 $('qrStatus').innerHTML = `<i class="fas fa-exclamation-triangle mr-2" style="color:#ef4444;"></i> Lỗi: ${e.message}`;
-                showToast('Lỗi khởi tạo QR.', 'error', 2000);
+                showToast('Lỗi khởi tạo QR.', 'error');
             }
         }
 
@@ -3840,7 +3886,7 @@
                 if (!foundTicket || !foundUid) {
                     $('qrStatus').innerHTML =
                         '<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Mã QR không khớp với vé đã thanh toán.';
-                    showToast('Mã QR không hợp lệ.', 'error', 2000);
+                    showToast('Mã QR không hợp lệ.', 'error');
                     setTimeout(() => { qrScanned = false;
                         $('qrStatus').innerHTML =
                             '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
@@ -3851,7 +3897,7 @@
                 const userData = userSnap.val();
                 if (!userData) {
                     $('qrStatus').innerHTML = '<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Tài khoản không tồn tại.';
-                    showToast('Không tìm thấy tài khoản.', 'error', 2000);
+                    showToast('Không tìm thấy tài khoản.', 'error');
                     setTimeout(() => { qrScanned = false;
                         $('qrStatus').innerHTML =
                             '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
@@ -3870,7 +3916,7 @@
             } catch (error) {
                 $('qrStatus').innerHTML =
                     `<i class="fas fa-times-circle mr-2" style="color:#ef4444;"></i> Lỗi: ${error.message || 'Thử lại.'}`;
-                showToast('Lỗi xác thực QR.', 'error', 2000);
+                showToast('Lỗi xác thực QR.', 'error');
                 setTimeout(() => { qrScanned = false;
                     $('qrStatus').innerHTML = '<i class="fas fa-camera mr-2" style="color:#34d399;"></i> Đưa mã QR vào khung.';
                     restartQrScanner(); }, 3000);
@@ -3878,7 +3924,7 @@
         }
 
         function showQrConfirmModal(user, ticket) {
-            if (!user) { showToast('Dữ liệu không hợp lệ.', 'error', 2000); return; }
+            if (!user) { showToast('Dữ liệu không hợp lệ.', 'error'); return; }
             const name = user.name || 'Người dùng';
             const email = user.email || '';
             const phone = user.phone || '';
@@ -3907,7 +3953,7 @@
             qrPendingTicket = null; }
 
         async function confirmQrLogin() {
-            if (!qrPendingUser) { showToast('Không có thông tin đăng nhập.', 'error', 2000); return; }
+            if (!qrPendingUser) { showToast('Không có thông tin đăng nhập.', 'error'); return; }
             const msg = $('qcMsg');
             msg.classList.remove('show');
             const btn = document.querySelector('#qrConfirmModal .btn-gold');
@@ -3924,7 +3970,7 @@
                 $('qrConfirmModal').classList.remove('open');
                 applyUserUI();
                 switchTab('my-tickets');
-                showToast(`Đăng nhập thành công! Chào ${currentUser.name}`, 'success', 2000);
+                showToast(`Đăng nhập thành công! Chào ${currentUser.name}`, 'success');
                 qrPendingUser = null;
                 qrPendingTicket = null;
             } catch (e) {
@@ -4005,8 +4051,6 @@
                 }
                 $('bPriceDisplay').textContent = ticketPrice.toLocaleString('vi-VN') + 'đ';
                 updateQtyMaxDisplay();
-                if (appliedCoupon) recalcCouponEffectiveMax();
-                else updateBookingTotal();
                 updatePriceDetail();
             });
 
@@ -4135,6 +4179,17 @@
             const cleanPhone = phone ? phone.replace(/\D/g, '') : 'USER';
             const suffix = getTransferSuffix(createdAt);
             return `${prefix}${cleanPhone}x${quantity}-${suffix}`;
+        }
+
+        // ─── VIETQR ──────────────────────────────────────────────
+        function generateVietQR(amount, content) {
+            if (!bankInfo.accountNumber || !bankInfo.bankCode) return null;
+            const acc = bankInfo.accountNumber;
+            const bank = bankInfo.bankCode;
+            const amt = amount;
+            const des = encodeURIComponent(content);
+            const holder = encodeURIComponent(bankInfo.accountName || '');
+            return `https://vietqr.app/img?acc=${acc}&bank=${bank}&amount=${amt}&des=${des}&template=compact&showinfo=true&fullacc=true&holder=${holder}`;
         }
 
         // ─── COUPON LOGIC ──────────────────────────────────────────
@@ -4280,7 +4335,7 @@
                 const result = $('couponResult');
                 result.className = 'coupon-result show invalid';
                 result.innerHTML =
-                    `<i class="fas fa-times-circle mr-1"></i> Bạn đã sử dụng hết số vé tối đa cho mã <strong>${appliedCoupon.code}</strong> (${appliedCoupon.maxPerAccount || '?'} vé).`;
+                    `<i class="fas fa-times-circle mr-1"></i> Bạn đã sử dụng hết số vé tối đa cho mã <strong>${appliedCoupon.code}</strong>.`;
                 $('couponRemoveBtn').classList.remove('hidden');
                 $('couponCheckBtn').disabled = true;
             } else {
@@ -4300,10 +4355,8 @@
 
         function clearAppliedCoupon() {
             appliedCoupon = null;
-            couponOriginalPrice = ticketPrice;
             couponFinalPrice = ticketPrice;
             couponEffectiveMax = maxQtyGlobal;
-            couponUserUsedCount = 0;
             const result = $('couponResult');
             result.classList.remove('show', 'valid', 'invalid');
             result.innerHTML = '';
@@ -4323,50 +4376,8 @@
             updatePriceDetail();
         }
 
-        function applyCouponToDisplay(couponData) {
-            if (!couponData) return;
-            const qty = parseInt($('bQty').value) || 1;
-            const pricePerTicket = ticketPrice;
-            let finalPricePerTicket = pricePerTicket;
-
-            if (couponData.discountType === 'percent') {
-                finalPricePerTicket = pricePerTicket * (1 - couponData.discountValue / 100);
-            } else if (couponData.discountType === 'fixed') {
-                finalPricePerTicket = Math.max(0, pricePerTicket - couponData.discountValue);
-            }
-            finalPricePerTicket = Math.round(finalPricePerTicket);
-            couponOriginalPrice = pricePerTicket;
-            couponFinalPrice = finalPricePerTicket;
-
-            recalcCouponEffectiveMax().then(() => {
-                updateBookingTotal();
-                updatePriceDetail();
-            });
-
-            const totalAmount = finalPricePerTicket * qty;
-            $('bTotal').textContent = totalAmount.toLocaleString('vi-VN') + 'đ';
-
-            const result = $('couponResult');
-            result.className = 'coupon-result show valid';
-            const discountDisplay = couponData.discountType === 'percent' ? couponData.discountValue + '%' : couponData
-                .discountValue + 'đ';
-            result.innerHTML = `
-                    <i class="fas fa-check-circle mr-1"></i> Đã áp dụng mã <strong>${couponData.code}</strong> (giảm ${discountDisplay})
-                    <div class="coupon-detail">${couponData.description || 'Chương trình ưu đãi'}</div>
-                    <div class="coupon-detail">Giá mỗi vé sau giảm: <strong>${finalPricePerTicket.toLocaleString('vi-VN')}đ</strong></div>
-                    <div class="coupon-detail">Còn <strong id="couponRemainingInResult">${couponEffectiveMax}</strong> vé có thể đặt với mã này.</div>
-                `;
-            if (couponData.allowedTicketCodes && couponData.allowedTicketCodes.length > 0) {
-                $('couponAutoAssignNotice').classList.remove('hidden');
-            } else {
-                $('couponAutoAssignNotice').classList.add('hidden');
-            }
-            $('couponRemoveBtn').classList.remove('hidden');
-            updatePriceDetail();
-        }
-
         async function checkCoupon(code) {
-            if (!code) { showToast('Vui lòng nhập mã coupon.', 'warning', 2000); return null; }
+            if (!code) { showToast('Vui lòng nhập mã coupon.', 'warning'); return null; }
             const codeUpper = code.trim().toUpperCase();
             const result = $('couponResult');
             result.classList.remove('show', 'valid', 'invalid');
@@ -4433,7 +4444,7 @@
                     if (available.length < qty) {
                         result.className = 'coupon-result show invalid';
                         result.innerHTML =
-                            `<i class="fas fa-times-circle mr-1"></i> Không đủ mã vé cố định cho coupon này (cần ${qty}, còn ${available.length}). Vui lòng giảm số lượng hoặc chọn mã khác.`;
+                            `<i class="fas fa-times-circle mr-1"></i> Không đủ mã vé cố định cho coupon này (cần ${qty}, còn ${available.length}). Vui lòng giảm số lượng.`;
                         return null;
                     }
                 }
@@ -4469,7 +4480,7 @@
 
         async function applyCoupon() {
             const code = $('couponInput').value.trim();
-            if (!code) { showToast('Vui lòng nhập mã coupon.', 'warning', 2000); return; }
+            if (!code) { showToast('Vui lòng nhập mã coupon.', 'warning'); return; }
             const couponData = await checkCoupon(code);
             if (couponData) {
                 const effective = await computeEffectiveMax(couponData, currentUser ? currentUser.uid : null);
@@ -4482,19 +4493,49 @@
                 appliedCoupon = couponData;
                 couponEffectiveMax = effective;
                 applyCouponToDisplay(couponData);
-                showToast(`Áp dụng mã ${couponData.code} thành công!`, 'success', 2000);
+                showToast(`Áp dụng mã ${couponData.code} thành công!`, 'success');
             }
         }
 
-        // ─── VIETQR ──────────────────────────────────────────────
-        function generateVietQR(amount, content) {
-            if (!bankInfo.accountNumber || !bankInfo.bankCode) return null;
-            const acc = bankInfo.accountNumber;
-            const bank = bankInfo.bankCode;
-            const amt = amount;
-            const des = encodeURIComponent(content);
-            const holder = encodeURIComponent(bankInfo.accountName || '');
-            return `https://vietqr.app/img?acc=${acc}&bank=${bank}&amount=${amt}&des=${des}&template=compact&showinfo=true&fullacc=true&holder=${holder}`;
+        function applyCouponToDisplay(couponData) {
+            if (!couponData) return;
+            const qty = parseInt($('bQty').value) || 1;
+            const pricePerTicket = ticketPrice;
+            let finalPricePerTicket = pricePerTicket;
+
+            if (couponData.discountType === 'percent') {
+                finalPricePerTicket = pricePerTicket * (1 - couponData.discountValue / 100);
+            } else if (couponData.discountType === 'fixed') {
+                finalPricePerTicket = Math.max(0, pricePerTicket - couponData.discountValue);
+            }
+            finalPricePerTicket = Math.round(finalPricePerTicket);
+            couponFinalPrice = finalPricePerTicket;
+
+            recalcCouponEffectiveMax().then(() => {
+                updateBookingTotal();
+                updatePriceDetail();
+            });
+
+            const totalAmount = finalPricePerTicket * qty;
+            $('bTotal').textContent = totalAmount.toLocaleString('vi-VN') + 'đ';
+
+            const result = $('couponResult');
+            result.className = 'coupon-result show valid';
+            const discountDisplay = couponData.discountType === 'percent' ? couponData.discountValue + '%' : couponData
+                .discountValue + 'đ';
+            result.innerHTML = `
+                    <i class="fas fa-check-circle mr-1"></i> Đã áp dụng mã <strong>${couponData.code}</strong> (giảm ${discountDisplay})
+                    <div class="coupon-detail">${couponData.description || 'Chương trình ưu đãi'}</div>
+                    <div class="coupon-detail">Giá mỗi vé sau giảm: <strong>${finalPricePerTicket.toLocaleString('vi-VN')}đ</strong></div>
+                    <div class="coupon-detail">Còn <strong id="couponRemainingInResult">${couponEffectiveMax}</strong> vé có thể đặt với mã này.</div>
+                `;
+            if (couponData.allowedTicketCodes && couponData.allowedTicketCodes.length > 0) {
+                $('couponAutoAssignNotice').classList.remove('hidden');
+            } else {
+                $('couponAutoAssignNotice').classList.add('hidden');
+            }
+            $('couponRemoveBtn').classList.remove('hidden');
+            updatePriceDetail();
         }
 
         // ─── PRICE DETAIL ────────────────────────────────────────
@@ -4592,9 +4633,9 @@
         // ─── HANDLE BOOKING SUBMIT ──────────────────────────────
         async function handleBookingSubmit(e) {
             e.preventDefault();
-            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000);
+            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning');
                 openAuthModal('login'); return; }
-            if (!bookingGateOpen) { showToast('Cổng đặt vé đã đóng.', 'error', 2000); return; }
+            if (!bookingGateOpen) { showToast('Cổng đặt vé đã đóng.', 'error'); return; }
             const name = $('bName').value.trim();
             const phone = $('bPhone').value.trim();
             const email = currentUser.email || '';
@@ -4749,7 +4790,7 @@
                         const codes = codeAssignments.slice(0, qty).map(c => c.code).join(', ');
                         msgText += ` Đã gán mã vé: ${codes}.`;
                     }
-                    showToast(msgText, 'success', 3000);
+                    showToast(msgText, 'success');
                     loadMyTickets();
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ';
@@ -4767,13 +4808,13 @@
                     msgText += ' Admin sẽ gán mã vé sau khi xác nhận thanh toán.';
                 }
                 msgText += ' Vui lòng chuyển khoản theo hướng dẫn.';
-                showToast(msgText, 'success', 3000);
+                showToast(msgText, 'success');
                 loadMyTickets();
 
             } catch (err) {
                 msg.textContent = 'Lỗi: ' + err.message;
                 msg.className = 'msg-box show error';
-                showToast('Lỗi: ' + err.message, 'error', 3000);
+                showToast('Lỗi: ' + err.message, 'error');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-shopping-cart mr-2"></i> XÁC NHẬN ĐẶT VÉ';
             }
@@ -4801,7 +4842,7 @@
                 qrImg.style.display = 'block';
             } else {
                 qrImg.style.display = 'none';
-                showToast('Không thể tạo mã QR. Kiểm tra thông tin ngân hàng.', 'warning', 2000);
+                showToast('Không thể tạo mã QR. Kiểm tra thông tin ngân hàng.', 'warning');
             }
 
             $('psTransferContent').textContent = transferContent;
@@ -4813,13 +4854,13 @@
             copyBtn.onclick = function() {
                 const content = $('psTransferContent').textContent;
                 if (!content || content === 'Đang tải...') {
-                    showToast('Chưa có nội dung để sao chép.', 'warning', 2000);
+                    showToast('Chưa có nội dung để sao chép.', 'warning');
                     return;
                 }
                 navigator.clipboard.writeText(content).then(() => {
                     this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
                     this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
                     setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
                         this.classList.remove('copied'); }, 2500);
                 }).catch(() => {
@@ -4831,7 +4872,7 @@
                     document.body.removeChild(textArea);
                     this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
                     this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
                     setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
                         this.classList.remove('copied'); }, 2500);
                 });
@@ -4841,7 +4882,7 @@
             downloadBtn.onclick = function() {
                 const img = $('psVietQrImg');
                 if (!img.src || img.src === '') {
-                    showToast('Chưa có mã QR để tải.', 'warning', 2000);
+                    showToast('Chưa có mã QR để tải.', 'warning');
                     return;
                 }
                 const link = document.createElement('a');
@@ -4850,7 +4891,7 @@
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                showToast('Đang tải mã QR...', 'success', 2000);
+                showToast('Đang tải mã QR...', 'success');
             };
 
             clearAppliedCoupon();
@@ -4910,7 +4951,7 @@
                 updatePendingOrdersUI();
 
             } catch (e) { console.error(e);
-                showToast('Lỗi tải vé: ' + e.message, 'error', 2000); }
+                showToast('Lỗi tải vé: ' + e.message, 'error'); }
         }
 
         // ─── PENDING ORDERS UI ──────────────────────────────────
@@ -5159,8 +5200,7 @@
                 qrImg.style.display = 'block';
             } else {
                 qrImg.src = '';
-                qrImg.alt = 'Không thể tạo QR';
-                showToast('Không thể tạo mã QR. Kiểm tra thông tin ngân hàng.', 'error', 2000);
+                showToast('Không thể tạo mã QR. Kiểm tra thông tin ngân hàng.', 'error');
                 return;
             }
 
@@ -5179,13 +5219,13 @@
             copyBtn.onclick = function() {
                 const content = $('pendingResultTransferContent').textContent;
                 if (!content || content === '---') {
-                    showToast('Chưa có nội dung để sao chép.', 'warning', 2000);
+                    showToast('Chưa có nội dung để sao chép.', 'warning');
                     return;
                 }
                 navigator.clipboard.writeText(content).then(() => {
                     this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
                     this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
                     setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
                         this.classList.remove('copied'); }, 2500);
                 }).catch(() => {
@@ -5197,7 +5237,7 @@
                     document.body.removeChild(textArea);
                     this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
                     this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success', 2000);
+                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
                     setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
                         this.classList.remove('copied'); }, 2500);
                 });
@@ -5207,7 +5247,7 @@
             downloadBtn.onclick = function() {
                 const img = $('pendingResultQrImg');
                 if (!img.src || img.src === '') {
-                    showToast('Chưa có mã QR để tải.', 'warning', 2000);
+                    showToast('Chưa có mã QR để tải.', 'warning');
                     return;
                 }
                 const link = document.createElement('a');
@@ -5216,7 +5256,7 @@
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                showToast('Đang tải mã QR...', 'success', 2000);
+                showToast('Đang tải mã QR...', 'success');
             };
         }
 
@@ -5266,7 +5306,6 @@
                 ticketPrice;
             const originalPrice = ticket.originalPrice !== undefined && ticket.originalPrice !== null ? ticket
                 .originalPrice : ticketPrice;
-            const couponInfo = ticket.couponCode || '—';
             const assignedInfo = hasCode ? ticket.assignedCode : 'Chưa có';
 
             card.innerHTML = `
@@ -5280,7 +5319,7 @@
                         <div><div class="lbl">Ngày đặt</div><div class="val">${new Date(ticket.createdAt).toLocaleDateString('vi-VN')}</div></div>
                         <div><div class="lbl">Giá gốc</div><div class="val">${originalPrice.toLocaleString('vi-VN')}đ</div></div>
                         <div><div class="lbl">Thành tiền</div><div class="val">${finalPrice.toLocaleString('vi-VN')}đ</div></div>
-                        <div><div class="lbl">Coupon</div><div class="val">${couponInfo}</div></div>
+                        <div><div class="lbl">Coupon</div><div class="val">${ticket.couponCode || '—'}</div></div>
                         <div><div class="lbl">Mã vé</div><div class="val">${assignedInfo}</div></div>
                         <div><div class="lbl">Trạng thái</div><div class="val">${statusText}</div></div>
                     </div>
@@ -5321,7 +5360,7 @@
                 msg.textContent = 'Cập nhật thành công!';
                 msg.className = 'msg-box show success';
                 loadMyTickets();
-                showToast('Cập nhật vé thành công!', 'success', 2000);
+                showToast('Cập nhật vé thành công!', 'success');
                 setTimeout(() => closeEditTicketModal(), 1000);
             } catch (err) {
                 msg.textContent = 'Lỗi: ' + err.message;
@@ -5374,7 +5413,7 @@
                 msg.textContent = `Chuyển thành công cho ${recipient.name}!`;
                 msg.className = 'msg-box show success';
                 loadMyTickets();
-                showToast(`Vé đã chuyển cho ${recipient.name}`, 'success', 2000);
+                showToast(`Vé đã chuyển cho ${recipient.name}`, 'success');
                 setTimeout(() => closeTransferModal(), 1200);
             } catch (err) {
                 msg.textContent = 'Lỗi: ' + err.message;
@@ -5404,7 +5443,7 @@
 
         async function handleProfileUpdate(e) {
             e.preventDefault();
-            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000); return; }
+            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning'); return; }
             const uid = currentUser.uid;
             const name = $('pName').value.trim();
             const phone = $('pPhone').value.trim();
@@ -5430,17 +5469,13 @@
                     const exist = await db.ref('users').orderByChild('email').equalTo(email).once('value');
                     let conflict = false;
                     exist.forEach(child => { if (child.key !== uid) conflict = true; });
-                    if (conflict) { msg.textContent = 'Email đã được sử dụng.';
-                        msg.className = 'msg-box show error'; return; }
+                    if (conflict) { showToast('Email đã được sử dụng.', 'error'); return; }
                     updates.email = email;
                 }
                 if (oldPw || newPw || confirmPw) {
-                    if (data.password !== oldPw) { msg.textContent = 'Mật khẩu cũ không đúng.';
-                        msg.className = 'msg-box show error'; return; }
-                    if (newPw !== confirmPw) { msg.textContent = 'Mật khẩu mới không khớp.';
-                        msg.className = 'msg-box show error'; return; }
-                    if (newPw.length < 6) { msg.textContent = 'Mật khẩu mới tối thiểu 6 ký tự.';
-                        msg.className = 'msg-box show error'; return; }
+                    if (data.password !== oldPw) { showToast('Mật khẩu cũ không đúng.', 'error'); return; }
+                    if (newPw !== confirmPw) { showToast('Mật khẩu mới không khớp.', 'error'); return; }
+                    if (newPw.length < 6) { showToast('Mật khẩu mới tối thiểu 6 ký tự.', 'error'); return; }
                     updates.password = newPw;
                 }
                 if (Object.keys(updates).length > 0) {
@@ -5453,18 +5488,14 @@
                         tix.forEach(child => { tup['/tickets/' + child.key + '/email'] = updates.email; });
                         if (Object.keys(tup).length > 0) await db.ref().update(tup);
                     }
-                    msg.textContent = 'Cập nhật thành công!';
-                    msg.className = 'msg-box show success';
+                    showToast('Cập nhật thành công!', 'success');
                     loadProfile();
                     applyUserUI();
-                    showToast('Thông tin đã cập nhật!', 'success', 2000);
                 } else {
-                    msg.textContent = 'Không có thay đổi.';
-                    msg.className = 'msg-box show success';
+                    showToast('Không có thay đổi.', 'info');
                 }
             } catch (err) {
-                msg.textContent = 'Lỗi: ' + err.message;
-                msg.className = 'msg-box show error';
+                showToast('Lỗi: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-save mr-2"></i> LƯU THAY ĐỔI';
@@ -5488,9 +5519,9 @@
 
         // ─── PDF ──────────────────────────────────────────────────
         async function downloadPdf() {
-            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning', 2000); return; }
+            if (!currentUser) { showToast('Vui lòng đăng nhập.', 'warning'); return; }
             const paid = userTickets.filter(t => t.paid);
-            if (paid.length === 0) { showToast('Không có vé đã thanh toán.', 'warning', 2000); return; }
+            if (paid.length === 0) { showToast('Không có vé đã thanh toán.', 'warning'); return; }
             const filename = currentUser.email ? `Ve_BLOOMING_${currentUser.email.split('@')[0]}` : 'Ve_BLOOMING';
             await generatePdf(paid, filename);
         }
@@ -5573,11 +5604,11 @@
 
                 doc.save(`${filename}.pdf`);
                 template.style.display = 'none';
-                showToast('PDF đã tải xuống!', 'success', 2000);
+                showToast('PDF đã tải xuống!', 'success');
             } catch (err) {
                 console.error(err);
                 template.style.display = 'none';
-                showToast('Lỗi tạo PDF: ' + err.message, 'error', 2000);
+                showToast('Lỗi tạo PDF: ' + err.message, 'error');
             }
         }
 
@@ -5629,7 +5660,7 @@
                     applyCoupon(); } });
             $('couponRemoveBtn').addEventListener('click', function() {
                 clearAppliedCoupon();
-                showToast('Đã xóa mã giảm giá.', 'info', 2000);
+                showToast('Đã xóa mã giảm giá.', 'info');
                 updatePriceDetail();
             });
 
