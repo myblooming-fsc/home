@@ -14,6 +14,7 @@
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- CSS giữ nguyên như file gốc, không thay đổi -->
     <style>
         /* ===== RESET & ROOT ===== */
         *,
@@ -104,17 +105,14 @@
         }
         .toast-item.success {
             background: #10b981;
-            /* xanh lá đậm, nổi bật */
             border-color: #34d399;
         }
         .toast-item.error {
             background: #ef4444;
-            /* đỏ tươi */
             border-color: #f87171;
         }
         .toast-item.warning {
             background: #f59e0b;
-            /* vàng cam đậm */
             border-color: #fbbf24;
             color: #1f2937;
         }
@@ -123,7 +121,6 @@
         }
         .toast-item.info {
             background: #3b82f6;
-            /* xanh dương sáng */
             border-color: #60a5fa;
         }
 
@@ -3456,6 +3453,9 @@
         let selectedOrderKeys = new Set();
         let allOrdersData = [];
 
+        // ═══ THÊM BIẾN WEBHOOK URL ═══
+        let webhookUrl = '';
+
         const $ = id => document.getElementById(id);
 
         // ─── TOAST SYSTEM (pop-up từ dưới lên) ──────────────────
@@ -4108,6 +4108,16 @@
                 const allow = snap.val() !== null ? snap.val() : true;
                 applyProfileLock(allow);
             });
+
+            // ═══ THÊM LISTENER CHO WEBHOOK URL ═══
+            db.ref('settings/webhookUrl').on('value', snap => {
+                webhookUrl = snap.val() || '';
+                if (webhookUrl) {
+                    console.log('✅ Webhook URL loaded:', webhookUrl);
+                } else {
+                    console.log('ℹ️ Webhook URL not set. Notifications disabled.');
+                }
+            });
         }
 
         function updateBookingGateStatus(totalSoldOverride) {
@@ -4630,6 +4640,31 @@
             }, 1000);
         }
 
+        // ─── HÀM GỬI WEBHOOK ═══
+        async function sendWebhookNotification(bookingData) {
+            if (!webhookUrl) {
+                console.log('ℹ️ Webhook URL not configured. Skipping notification.');
+                return;
+            }
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+                if (response.ok) {
+                    console.log('✅ Webhook notification sent successfully.');
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ Webhook failed with status:', response.status, errorText);
+                }
+            } catch (error) {
+                console.error('❌ Webhook network error:', error);
+            }
+        }
+
         // ─── HANDLE BOOKING SUBMIT ──────────────────────────────
         async function handleBookingSubmit(e) {
             e.preventDefault();
@@ -4781,6 +4816,24 @@
                     email,
                     createdAt: now
                 };
+
+                // ═══ GỬI DỮ LIỆU ĐẾN WEBHOOK ═══
+                const bookingDataForWebhook = {
+                    ticketIds,
+                    qty,
+                    totalAmount,
+                    name,
+                    phone,
+                    email,
+                    createdAt: now,
+                    assignedCodes: codeAssignments.map(c => c.code),
+                    couponCode: appliedCoupon ? appliedCoupon.code : null,
+                    couponDiscount: appliedCoupon ? (appliedCoupon.discountType === 'percent' ?
+                        appliedCoupon.discountValue + '%' :
+                        appliedCoupon.discountValue + 'đ') : null,
+                    finalPricePerTicket
+                };
+                sendWebhookNotification(bookingDataForWebhook);
 
                 if (totalAmount === 0) {
                     showZeroSuccessAndRedirect(qty);
