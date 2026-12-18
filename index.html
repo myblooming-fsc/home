@@ -3054,6 +3054,19 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
 .otp-box .btn-gold{width:100%;padding:14px}
 @media(max-width:420px){.otp-digit{height:52px;font-size:1.4rem}.otp-digits{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* --- Chuyển nhượng, nhận vé, gợi ý giới hạn --- */
+.ticket-card .status.transferring{background:rgba(255,122,156,.13);color:var(--petal)}
+.ticket-card .actions .transfer-btn,.ticket-card .actions .revoke-btn{flex:1;padding:10px 14px;font-weight:600;cursor:pointer}
+.ticket-card .actions .revoke-btn{background:transparent;color:var(--petal);border:1.5px solid rgba(255,122,156,.55)}
+.ticket-card .actions .revoke-btn:hover{background:rgba(255,122,156,.12);border-color:var(--petal)}
+.transfer-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:.78rem;line-height:1.5;color:rgba(255,255,255,.72);border:1px dashed rgba(255,122,156,.5);background:rgba(255,122,156,.06)}
+.transfer-note b{color:#fff}
+.accept-info{display:grid;gap:0;margin:6px 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.accept-info div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;font-size:.88rem}
+.accept-info div+div{border-top:2px dashed rgba(255,255,255,.12)}
+.accept-info span{color:rgba(255,255,255,.55)}
+.field-hint{font-size:.7rem;color:rgba(255,255,255,.45);margin-top:4px;line-height:1.45}
     </style>
 </head>
 <body>
@@ -3401,12 +3414,12 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                             <form id="profileForm">
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                                     <div><label>Họ và tên <span style="color:#ef4444;">*</span></label><input type="text" id="pName" class="input-field" required /></div>
-                                    <div><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="pPhone" class="input-field" required /></div>
+                                    <div><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="pPhone" class="input-field" required /><div class="field-hint" id="pPhoneHint"></div></div>
                                 </div>
                                 <div style="margin-bottom:10px;">
                                     <label>Email <span style="color:#ef4444;">*</span></label>
                                     <input type="email" id="pEmail" class="input-field" required />
-                                    <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:2px;">Dùng để đăng nhập</div>
+                                    <div class="field-hint" id="pEmailHint">Dùng để đăng nhập.</div>
                                 </div>
                                 <div style="border-top:1px solid var(--glass-border);padding-top:14px;margin-top:4px;">
                                     <h4 style="color:rgba(255,255,255,0.4);font-weight:600;font-size:0.85rem;margin-bottom:8px;"><i class="fas fa-key mr-2"></i> Đổi mật khẩu</h4>
@@ -3527,29 +3540,12 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
         </div>
     </div>
 
-    <!-- Edit Ticket Modal -->
-    <div class="modal-overlay" id="editTicketModal">
-        <div class="modal-box">
-            <button class="close-btn" onclick="closeEditTicketModal()">&times;</button>
-            <h2>Chỉnh sửa vé</h2>
-            <div class="sub">Cập nhật thông tin cá nhân</div>
-            <form id="editTicketForm">
-                <input type="hidden" id="editTicketId" />
-                <div style="margin-bottom:8px;"><label>Mã vé</label><input type="text" id="editTicketCode" class="input-field" readonly style="opacity:0.3;" /></div>
-                <div style="margin-bottom:8px;"><label>Họ và tên <span style="color:#ef4444;">*</span></label><input type="text" id="editTicketName" class="input-field" required /></div>
-                <div style="margin-bottom:10px;"><label>Số điện thoại <span style="color:#ef4444;">*</span></label><input type="tel" id="editTicketPhone" class="input-field" required /></div>
-                <button type="submit" class="btn-gold"><i class="fas fa-save mr-2"></i> Lưu thay đổi</button>
-                <div id="editTicketMsg" class="msg-box"></div>
-            </form>
-        </div>
-    </div>
-
     <!-- Transfer Modal -->
     <div class="modal-overlay" id="transferModal">
         <div class="modal-box">
             <button class="close-btn" onclick="closeTransferModal()">&times;</button>
             <h2>Chuyển nhượng vé</h2>
-            <div class="sub">Chuyển vé cho người khác</div>
+            <div class="sub">Gửi lời mời nhận vé qua email</div>
             <form id="transferForm">
                 <input type="hidden" id="transferId" />
                 <div style="margin-bottom:8px;"><label>Mã vé</label><input type="text" id="transferCode" class="input-field" readonly style="opacity:0.3;" /></div>
@@ -3557,11 +3553,26 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 <div style="margin-bottom:10px;"><label>SĐT người nhận <span style="color:#ef4444;">*</span></label><input type="tel" id="transferPhone" class="input-field" required placeholder="Nhập SĐT" /></div>
                 <div style="background:rgba(251,191,36,0.03);border:1px solid rgba(251,191,36,0.06);border-radius:12px;padding:10px 14px;margin-bottom:12px;color:rgba(255,255,255,0.5);font-size:0.75rem;">
                     <i class="fas fa-exclamation-triangle mr-1.5" style="color:#fbbf24;"></i>
-                    <strong>Lưu ý:</strong> Sau khi chuyển, vé thuộc về người nhận và không thể hoàn tác.
+                    <strong>Lưu ý:</strong> Người nhận phải đăng nhập đúng tài khoản có email và SĐT bạn nhập mới nhận được vé. Vé vẫn thuộc về bạn cho tới khi họ xác nhận, và bạn có thể thu hồi lời mời trước đó.
                 </div>
-                <button type="submit" class="btn-gold"><i class="fas fa-exchange-alt mr-2"></i> Xác nhận chuyển</button>
+                <button type="submit" class="btn-gold"><i class="fas fa-paper-plane mr-2"></i> Gửi lời mời</button>
                 <div id="transferMsg" class="msg-box"></div>
             </form>
+        </div>
+    </div>
+
+    <!-- ===== ACCEPT TRANSFER MODAL ===== -->
+    <div class="modal-overlay" id="acceptModal">
+        <div class="modal-box" style="max-width:440px;">
+            <button class="close-btn" onclick="closeAcceptModal()">&times;</button>
+            <h2>Lời mời nhận vé</h2>
+            <div class="sub" id="acceptSub">Đang kiểm tra...</div>
+            <div class="accept-info" id="acceptInfo"></div>
+            <div class="msg-box" id="acceptMsg"></div>
+            <div style="display:flex;gap:10px;margin-top:14px;">
+                <button type="button" class="btn-outline" id="acceptDeclineBtn" style="flex:1;padding:12px;" onclick="declineTransfer()">Từ chối</button>
+                <button type="button" class="btn-gold" id="acceptBtn" style="flex:1;padding:12px;" onclick="acceptTransfer()">Nhận vé</button>
+            </div>
         </div>
     </div>
 
@@ -3802,6 +3813,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             switchTab('intro');
             resetBookingForm();
             showToast(`Chào mừng, ${name}!`, 'success');
+            setTimeout(maybeOpenAccept, 600);
         }
 
         async function handleLogin(e) {
@@ -3966,25 +3978,6 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
 
         function closeForgotPasswordModal() {
             $('forgotModal').classList.remove('open');
-        }
-
-        function openEditTicket(id) {
-            $('editTicketModal').classList.add('open');
-            $('editTicketMsg').classList.remove('show');
-            $('editTicketId').value = id;
-            db.ref('tickets/' + id).once('value', snap => {
-                const t = snap.val();
-                if (t) {
-                    $('editTicketCode').value = t.assignedCode || 'Chưa có mã (admin sẽ gán)';
-                    $('editTicketName').value = t.name || '';
-                    $('editTicketPhone').value = t.phone || '';
-                }
-            });
-        }
-
-        function closeEditTicketModal() {
-            $('editTicketModal').classList.remove('open');
-            $('editTicketForm').reset();
         }
 
         function openTransfer(id) {
@@ -5515,6 +5508,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 statusText = 'Đã thanh toán'; }
             if (ticket.checkedIn) { statusClass = 'completed';
                 statusText = 'Đã check-in'; }
+            if (ticket.pendingTransferId) { statusClass = 'transferring'; statusText = 'Đang chuyển nhượng'; }
 
             const hasCode = ticket.assignedCode && ticket.assignedCode.trim() !== '';
             let qrHtml = '';
@@ -5552,6 +5546,16 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 .originalPrice : ticketPrice;
             const assignedInfo = hasCode ? ticket.assignedCode : 'Chưa có';
 
+            let transferNote = '';
+            if (ticket.pendingTransferId) {
+                try {
+                    const tv = (await db.ref('transfers/' + ticket.pendingTransferId).once('value')).val();
+                    if (tv) transferNote = `<div class="transfer-note">Đã gửi lời mời tới <b>${otpMask(tv.toEmail)}</b>. Vé vẫn thuộc về bạn cho tới khi người nhận xác nhận.</div>`;
+                } catch (e) {}
+            }
+            const actionHtml = ticket.pendingTransferId
+                ? `<button class="revoke-btn" onclick="revokeTransfer('${ticket.pendingTransferId}')">Thu hồi chuyển nhượng</button>`
+                : (ticket.checkedIn ? '' : `<button class="transfer-btn" onclick="openTransfer('${ticket.id}')">Chuyển nhượng</button>`);
             card.innerHTML = `
                     <div class="status ${statusClass}">${statusText}</div>
                     <div class="qr-area">${qrHtml}</div>
@@ -5567,105 +5571,193 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                         <div><div class="lbl">Mã vé</div><div class="val">${assignedInfo}</div></div>
                         <div><div class="lbl">Trạng thái</div><div class="val">${statusText}</div></div>
                     </div>
-                    <div class="actions">
-                        <button class="edit-btn" onclick="openEditTicket('${ticket.id}')"><i class="fas fa-edit mr-1"></i> Sửa</button>
-                        <button class="transfer-btn" onclick="openTransfer('${ticket.id}')"><i class="fas fa-exchange-alt mr-1"></i> Chuyển</button>
-                    </div>
+                    ${transferNote}
+                    <div class="actions">${actionHtml}</div>
                 `;
             return card;
         }
 
         // ─── EDIT TICKET ──────────────────────────────────────────
-        async function handleEditTicket(e) {
-            e.preventDefault();
-            const id = $('editTicketId').value;
-            const name = $('editTicketName').value.trim();
-            const phone = $('editTicketPhone').value.trim();
-            const msg = $('editTicketMsg');
-            const btn = e.target.querySelector('button[type="submit"]');
-            if (!name || !phone) { msg.textContent = 'Vui lòng điền đầy đủ.';
-                msg.className = 'msg-box show error'; return; }
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang lưu...';
-            msg.classList.remove('show');
-            try {
-                const ref = db.ref('tickets/' + id);
-                const snap = await ref.once('value');
-                const old = snap.val();
-                if (!old || (currentUser && old.uid !== currentUser.uid)) {
-                    msg.textContent = 'Bạn không có quyền sửa vé này.';
-                    msg.className = 'msg-box show error';
-                    return;
-                }
-                await ref.update({ name, phone });
-                const log = old.activityLog || [];
-                await db.ref('tickets/' + id + '/activityLog').set([...log, { type: 'updated_by_user',
-                    timestamp: new Date().toISOString(), description: 'Cập nhật thông tin vé.' }]);
-                msg.textContent = 'Cập nhật thành công!';
-                msg.className = 'msg-box show success';
-                loadMyTickets();
-                showToast('Cập nhật vé thành công!', 'success');
-                setTimeout(() => closeEditTicketModal(), 1000);
-            } catch (err) {
-                msg.textContent = 'Lỗi: ' + err.message;
-                msg.className = 'msg-box show error';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save mr-2"></i> Lưu thay đổi';
-            }
-        }
-
         // ─── TRANSFER ────────────────────────────────────────────
         async function handleTransfer(e) {
             e.preventDefault();
             const id = $('transferId').value;
-            const email = $('transferEmail').value.trim();
+            const email = $('transferEmail').value.trim().toLowerCase();
             const phone = $('transferPhone').value.trim();
             const msg = $('transferMsg');
             const btn = e.target.querySelector('button[type="submit"]');
-            if (!email || !phone) { msg.textContent = 'Vui lòng nhập đầy đủ.';
-                msg.className = 'msg-box show error'; return; }
+            const fail = t => { msg.textContent = t; msg.className = 'msg-box show error'; };
+            if (!email || !phone) return fail('Vui lòng nhập đầy đủ email và SĐT người nhận.');
+            if (!currentUser) return fail('Vui lòng đăng nhập.');
+            if (email === (currentUser.email || '').toLowerCase()) return fail('Không thể chuyển vé cho chính bạn.');
+            if (!otpConfigured()) return fail('Chưa cấu hình URL Apps Script để gửi email mời.');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang chuyển...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang gửi lời mời...';
             msg.classList.remove('show');
+            let key = null;
             try {
-                const snap = await db.ref('users').orderByChild('email').equalTo(email).once('value');
-                let recipient = null,
-                    recipientUid = null;
-                snap.forEach(child => { const d = child.val(); if (d.phone === phone) { recipient = d;
-                        recipientUid = child.key; return true; } });
-                if (!recipient) { msg.textContent = 'Không tìm thấy tài khoản người nhận.';
-                    msg.className = 'msg-box show error'; return; }
-                if (currentUser && recipientUid === currentUser.uid) { msg.textContent = 'Không thể chuyển cho chính bạn.';
-                    msg.className = 'msg-box show error'; return; }
-                const ref = db.ref('tickets/' + id);
-                const oldSnap = await ref.once('value');
-                const old = oldSnap.val();
-                if (!old || (currentUser && old.uid !== currentUser.uid)) { msg.textContent =
-                        'Bạn không có quyền chuyển vé này.';
-                    msg.className = 'msg-box show error'; return; }
+                const old = (await db.ref('tickets/' + id).once('value')).val();
+                if (!old || old.uid !== currentUser.uid) return fail('Bạn không có quyền chuyển vé này.');
+                if (old.checkedIn) return fail('Vé đã check-in, không thể chuyển nhượng.');
+                if (old.pendingTransferId) return fail('Vé này đang có lời mời chuyển nhượng chưa được xác nhận.');
+                const token = randomToken();
+                key = await sha256Hex(token);
                 const now = new Date().toISOString();
-                const log = old.activityLog || [];
-                await ref.update({
-                    uid: recipientUid,
-                    name: recipient.name,
-                    phone: recipient.phone,
-                    email: recipient.email,
-                    activityLog: [...log, { type: 'transferred', timestamp: now,
-                        description: `Chuyển từ ${currentUser.email || 'user'} sang ${recipient.email}` }]
+                await db.ref().update({
+                    ['transfers/' + key]: { ticketId: id, ticketCode: old.assignedCode || '', fromUid: currentUser.uid,
+                        fromName: currentUser.name || '', fromEmail: currentUser.email || '', toEmail: email, toPhone: phone,
+                        status: 'pending', createdAt: now },
+                    ['tickets/' + id + '/pendingTransferId']: key,
+                    ['tickets/' + id + '/activityLog']: [...(old.activityLog || []), { type: 'transfer_invited', timestamp: now,
+                        description: `Gửi lời mời chuyển vé tới ${email}.` }]
                 });
-                msg.textContent = `Chuyển thành công cho ${recipient.name}!`;
+                const link = location.href.split(/[?#]/)[0] + '?accept=' + encodeURIComponent(token);
+                const r = await otpCall({ action: 'invite', to: email, fromName: currentUser.name || '',
+                    ticketCode: old.assignedCode || '', link });
+                if (!r.ok) throw new Error(r.message || 'Không gửi được email mời.');
+                msg.textContent = 'Đã gửi lời mời tới ' + otpMask(email) + '. Bạn có thể thu hồi trước khi người nhận xác nhận.';
                 msg.className = 'msg-box show success';
                 loadMyTickets();
-                showToast(`Vé đã chuyển cho ${recipient.name}`, 'success');
-                setTimeout(() => closeTransferModal(), 1200);
+                showToast('Đã gửi lời mời nhận vé.', 'success');
+                setTimeout(() => closeTransferModal(), 1600);
             } catch (err) {
-                msg.textContent = 'Lỗi: ' + err.message;
-                msg.className = 'msg-box show error';
+                if (key) { try { await endTransfer(key, 'revoked', true); } catch (x) {} }
+                fail('Lỗi: ' + err.message);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-exchange-alt mr-2"></i> Xác nhận chuyển';
+                btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Gửi lời mời';
             }
+        }
+
+        // ─── LỜI MỜI CHUYỂN NHƯỢNG: tạo, thu hồi, từ chối, nhận ──
+        const otpConfigured = () => /^https:\/\/script\.google\.com\//.test(OTP_SCRIPT_URL);
+        async function sha256Hex(s) {
+            if (!(window.crypto && crypto.subtle)) return s;
+            const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+            return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+        function randomToken() {
+            const a = new Uint8Array(24); crypto.getRandomValues(a);
+            return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        // Chuyển trạng thái pending -> revoked | declined một cách nguyên tử rồi mở khóa vé.
+        async function endTransfer(key, status, skipActorCheck) {
+            const t = (await db.ref('transfers/' + key).once('value')).val();
+            if (!t) return false;
+            if (!skipActorCheck) {
+                if (status === 'revoked' && (!currentUser || t.fromUid !== currentUser.uid)) return false;
+                if (status === 'declined' && (!currentUser || (currentUser.email || '').toLowerCase() !== t.toEmail)) return false;
+            }
+            const tr = await db.ref('transfers/' + key + '/status').transaction(v => v === 'pending' ? status : undefined);
+            if (!tr.committed) return false;
+            const now = new Date().toISOString();
+            const tk = (await db.ref('tickets/' + t.ticketId).once('value')).val();
+            const up = { ['transfers/' + key + '/endedAt']: now };
+            if (tk && tk.pendingTransferId === key) {
+                up['tickets/' + t.ticketId + '/pendingTransferId'] = null;
+                up['tickets/' + t.ticketId + '/activityLog'] = [...(tk.activityLog || []), { type: 'transfer_' + status, timestamp: now,
+                    description: status === 'revoked' ? 'Người chuyển đã thu hồi lời mời.' : 'Người nhận đã từ chối lời mời.' }];
+            }
+            await db.ref().update(up);
+            return true;
+        }
+
+        async function revokeTransfer(key) {
+            if (!confirm('Thu hồi lời mời chuyển nhượng? Liên kết trong email sẽ không còn dùng được.')) return;
+            try {
+                const ok = await endTransfer(key, 'revoked');
+                showToast(ok ? 'Đã thu hồi lời mời. Vé vẫn thuộc về bạn.' : 'Không thể thu hồi: lời mời đã được xử lý.', ok ? 'success' : 'warning');
+            } catch (err) { showToast('Lỗi: ' + err.message, 'error'); }
+            loadMyTickets();
+        }
+
+        let acceptCtx = null;
+        function captureAcceptParam() {
+            const t = new URLSearchParams(location.search).get('accept');
+            if (t) { sessionStorage.setItem('blooming_accept', t); history.replaceState(null, '', location.pathname); }
+        }
+        function closeAcceptModal() { $('acceptModal').classList.remove('open'); }
+        function acceptSet(sub, info, msg, canAct) {
+            $('acceptSub').textContent = sub; $('acceptInfo').innerHTML = info || '';
+            const m = $('acceptMsg'); m.textContent = msg || ''; m.className = 'msg-box' + (msg ? ' show warning' : '');
+            $('acceptBtn').disabled = !canAct; $('acceptDeclineBtn').disabled = !canAct;
+        }
+
+        async function maybeOpenAccept() {
+            const token = sessionStorage.getItem('blooming_accept');
+            if (!token || !currentUser) return;
+            sessionStorage.removeItem('blooming_accept');
+            $('acceptModal').classList.add('open');
+            acceptSet('Đang kiểm tra lời mời...', '', '', false);
+            try {
+                const key = await sha256Hex(token);
+                const t = (await db.ref('transfers/' + key).once('value')).val();
+                acceptCtx = { key, t };
+                if (!t) return acceptSet('Liên kết không hợp lệ', '', 'Không tìm thấy lời mời này.', false);
+                const info = `<div><span>Mã vé</span><b>${t.ticketCode || 'Chưa gán mã'}</b></div><div><span>Người gửi</span><b>${t.fromName || t.fromEmail}</b></div>`;
+                const gone = { revoked: 'Người gửi đã thu hồi lời mời này.', accepted: 'Vé này đã được nhận.', declined: 'Lời mời đã bị từ chối.' };
+                if (t.status !== 'pending') return acceptSet('Lời mời không còn khả dụng', info, gone[t.status] || 'Lời mời đã được xử lý.', false);
+                const okAcc = (currentUser.email || '').toLowerCase() === t.toEmail && currentUser.phone === t.toPhone;
+                if (!okAcc) return acceptSet('Sai tài khoản', info, 'Lời mời dành cho email ' + otpMask(t.toEmail) + ' và SĐT đã được người gửi nhập. Hãy đăng xuất và đăng nhập đúng tài khoản.', false);
+                acceptSet('Bạn được mời nhận một vé', info, '', true);
+            } catch (err) { acceptSet('Lỗi', '', err.message, false); }
+        }
+
+        async function acceptTransfer() {
+            const c = acceptCtx; if (!c || !currentUser) return;
+            const btn = $('acceptBtn'); btn.disabled = true; btn.textContent = 'Đang xử lý...';
+            let locked = false;
+            try {
+                const t = (await db.ref('transfers/' + c.key).once('value')).val();
+                if (!t || (currentUser.email || '').toLowerCase() !== t.toEmail || currentUser.phone !== t.toPhone)
+                    throw new Error('Tài khoản không khớp với lời mời.');
+                const tr = await db.ref('transfers/' + c.key + '/status').transaction(v => v === 'pending' ? 'accepted' : undefined);
+                if (!tr.committed) throw new Error('Lời mời không còn khả dụng.');
+                locked = true;
+                const tk = (await db.ref('tickets/' + t.ticketId).once('value')).val();
+                if (!tk || tk.pendingTransferId !== c.key || tk.uid !== t.fromUid) throw new Error('Vé không còn ở trạng thái chuyển nhượng.');
+                const now = new Date().toISOString();
+                const p = 'tickets/' + t.ticketId + '/';
+                await db.ref().update({
+                    [p + 'uid']: currentUser.uid, [p + 'name']: currentUser.name, [p + 'phone']: currentUser.phone,
+                    [p + 'email']: currentUser.email, [p + 'pendingTransferId']: null,
+                    [p + 'activityLog']: [...(tk.activityLog || []), { type: 'transferred', timestamp: now,
+                        description: `Chuyển từ ${t.fromEmail} sang ${currentUser.email}.` }],
+                    ['transfers/' + c.key + '/acceptedAt']: now, ['transfers/' + c.key + '/acceptedBy']: currentUser.uid
+                });
+                closeAcceptModal();
+                showToast('Đã nhận vé thành công.', 'success');
+                switchTab('my-tickets');
+            } catch (err) {
+                if (locked) { try { await db.ref('transfers/' + c.key + '/status').set('pending'); } catch (x) {} }
+                acceptSet('Không nhận được vé', '', err.message, false);
+            } finally { btn.textContent = 'Nhận vé'; }
+        }
+
+        async function declineTransfer() {
+            const c = acceptCtx; if (!c) return;
+            try {
+                const ok = await endTransfer(c.key, 'declined');
+                closeAcceptModal();
+                showToast(ok ? 'Đã từ chối lời mời.' : 'Lời mời không còn khả dụng.', ok ? 'info' : 'warning');
+            } catch (err) { acceptSet('Lỗi', '', err.message, false); }
+        }
+
+        // ─── GIỚI HẠN ĐỔI SĐT / EMAIL ─────────────────────────────
+        const MAX_CONTACT_CHANGES = 3;
+        async function refreshChangeHints() {
+            if (!currentUser) return;
+            try {
+                const d = (await db.ref('users/' + currentUser.uid).once('value')).val() || {};
+                const set = (hintId, inputId, used, extra) => {
+                    const left = Math.max(0, MAX_CONTACT_CHANGES - (used || 0));
+                    $(hintId).textContent = (left ? 'Còn ' + left + '/' + MAX_CONTACT_CHANGES + ' lần đổi.' : 'Đã dùng hết ' + MAX_CONTACT_CHANGES + ' lần đổi.') + extra;
+                    if (!left) $(inputId).setAttribute('readonly', 'readonly');
+                };
+                set('pPhoneHint', 'pPhone', d.phoneChangeCount, '');
+                set('pEmailHint', 'pEmail', d.emailChangeCount, ' Đổi email cần mã OTP gửi tới email mới.');
+            } catch (e) {}
         }
 
         // ─── PROFILE ─────────────────────────────────────────────
@@ -5683,6 +5775,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             $('profileAvatar').textContent = (currentUser.name || 'U').split(' ').map(n => n[0]).join('').toUpperCase()
                 .substring(0, 2);
             $('pMsg').classList.remove('show');
+            refreshChangeHints();
         }
 
         async function handleProfileUpdate(e) {
@@ -5708,13 +5801,24 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 if (!data) throw new Error('Không tìm thấy người dùng.');
                 const updates = {};
                 if (name !== data.name) updates.name = name;
-                if (phone !== data.phone) updates.phone = phone;
+                if (phone !== data.phone) {
+                    if ((data.phoneChangeCount || 0) >= MAX_CONTACT_CHANGES) { showToast('SĐT đã đổi tối đa ' + MAX_CONTACT_CHANGES + ' lần.', 'error'); return; }
+                    const pe = await db.ref('users').orderByChild('phone').equalTo(phone).once('value');
+                    let pc = false; pe.forEach(ch => { if (ch.key !== uid) pc = true; });
+                    if (pc) { showToast('SĐT đã được sử dụng.', 'error'); return; }
+                    updates.phone = phone;
+                    updates.phoneChangeCount = (data.phoneChangeCount || 0) + 1;
+                }
                 if (email !== (data.email || '')) {
+                    if ((data.emailChangeCount || 0) >= MAX_CONTACT_CHANGES) { showToast('Email đã đổi tối đa ' + MAX_CONTACT_CHANGES + ' lần.', 'error'); return; }
                     const exist = await db.ref('users').orderByChild('email').equalTo(email).once('value');
                     let conflict = false;
                     exist.forEach(child => { if (child.key !== uid) conflict = true; });
                     if (conflict) { showToast('Email đã được sử dụng.', 'error'); return; }
+                    const emailOk = await otpGate(email, 'email_change');
+                    if (!emailOk) { showToast('Email mới chưa được xác thực nên chưa thể thay đổi.', 'warning'); return; }
                     updates.email = email;
+                    updates.emailChangeCount = (data.emailChangeCount || 0) + 1;
                 }
                 if (oldPw || newPw || confirmPw) {
                     if (data.password !== oldPw) { showToast('Mật khẩu cũ không đúng.', 'error'); return; }
@@ -5726,10 +5830,12 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                     await ref.update(updates);
                     currentUser = { ...currentUser, ...updates };
                     localStorage.setItem('blooming_user', JSON.stringify(currentUser));
-                    if (updates.email) {
+                    if (updates.name || updates.phone || updates.email) {
                         const tix = await db.ref('tickets').orderByChild('uid').equalTo(uid).once('value');
                         const tup = {};
-                        tix.forEach(child => { tup['/tickets/' + child.key + '/email'] = updates.email; });
+                        tix.forEach(child => {
+                            ['name', 'phone', 'email'].forEach(f => { if (updates[f] !== undefined) tup['/tickets/' + child.key + '/' + f] = updates[f]; });
+                        });
                         if (Object.keys(tup).length > 0) await db.ref().update(tup);
                     }
                     showToast('Cập nhật thành công!', 'success');
@@ -5879,9 +5985,13 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 if (!/^https:\/\/script\.google\.com\//.test(OTP_SCRIPT_URL)) { showToast('Chưa cấu hình URL Apps Script cho OTP.', 'error'); return resolve(false); }
                 if (!email) { showToast('Không tìm thấy email để gửi mã OTP.', 'error'); return resolve(false); }
                 otpCtx = { email, purpose, resolve, tick: null, until: 0, busy: false };
-                $('otpTitle').textContent = purpose === 'booking' ? 'Xác nhận đặt vé' : 'Xác thực email';
-                $('otpDesc').innerHTML = (purpose === 'booking' ? 'Nhập mã 6 số để xác nhận đặt vé. ' : 'Nhập mã 6 số để hoàn tất tạo tài khoản. ') +
-                    'Mã được gửi tới <b>' + otpMask(email) + '</b>.';
+                const OTP_TEXT = {
+                    register: ['Xác thực email', 'Nhập mã 6 số để hoàn tất tạo tài khoản. '],
+                    booking: ['Xác nhận đặt vé', 'Nhập mã 6 số để xác nhận đặt vé. '],
+                    email_change: ['Xác thực email mới', 'Nhập mã 6 số để xác nhận đổi email. ']
+                }[purpose] || ['Xác thực email', 'Nhập mã 6 số. '];
+                $('otpTitle').textContent = OTP_TEXT[0];
+                $('otpDesc').innerHTML = OTP_TEXT[1] + 'Mã được gửi tới <b>' + otpMask(email) + '</b>.';
                 otpClear(); otpMsg('');
                 $('otpModal').classList.add('open');
                 setTimeout(() => otpDigits()[0].focus(), 250);
@@ -6001,7 +6111,6 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             $('bookingForm').addEventListener('submit', handleBookingSubmit);
 
             $('profileForm').addEventListener('submit', handleProfileUpdate);
-            $('editTicketForm').addEventListener('submit', handleEditTicket);
             $('transferForm').addEventListener('submit', handleTransfer);
             $('pdfDownloadBtn').addEventListener('click', downloadPdf);
 
@@ -6022,7 +6131,6 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                         if (this.id === 'qrConfirmModal') closeQrConfirmModal();
                         if (this.id === 'authModal') closeAuthModal();
                         if (this.id === 'forgotModal') closeForgotPasswordModal();
-                        if (this.id === 'editTicketModal') closeEditTicketModal();
                         if (this.id === 'transferModal') closeTransferModal();
                     }
                 });
@@ -6039,10 +6147,15 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 }
             });
 
+            captureAcceptParam();
             loadSettings();
             const hasSession = checkSession();
             if (hasSession) applyUserUI();
             else applyGuestUI();
+            if (!currentUser && sessionStorage.getItem('blooming_accept')) {
+                openAuthModal('login');
+                showToast('Đăng nhập bằng tài khoản có email được mời để nhận vé.', 'info', 5000);
+            }
         });
 
         window.addEventListener('resize', () => {
