@@ -5341,7 +5341,8 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                         send.disabled = false; input.disabled = false;
                     }
                 } catch (e) {
-                    setSt('err', pfEsc(e.message || 'Có lỗi xảy ra, vui lòng thử lại.'));
+                    const safe = /^(Vui lòng|Ảnh quá|Không đọc được ảnh|Đơn này|Không tìm thấy vé|Hệ thống đang bận|Bạn gửi ảnh quá)/.test(e.message || '');
+                    setSt('err', pfEsc(safe ? e.message : 'Hệ thống đang bận, vui lòng thử lại sau ít phút.'));
                     send.disabled = false; input.disabled = false;
                 }
             };
@@ -5357,7 +5358,8 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             const res = await otpCall({ action: 'verifyProof', email: ctx.email || currentUser.email, imageBase64: dataUrl.split(',')[1], mimeType: 'image/jpeg',
                 expectedAmount: ctx.amount, expectedContent: ctx.content, expectedSuffix: ctx.suffix, orderCreatedAt: ctx.createdAt,
                 account: { number: bankInfo.accountNumber, name: bankInfo.accountName, bankName: bankInfo.bankName } });
-            if (!res || !res.ok) throw new Error((res && res.message) || 'Không kiểm tra được ảnh, vui lòng thử lại.');
+            if (!res || !res.ok) throw new Error(res && /quá nhiều/.test(res.message || '') ? res.message : 'Hệ thống đang bận, vui lòng thử lại sau ít phút.');
+            if (!res.verdict) throw new Error('Hệ thống đang bận, vui lòng thử lại sau ít phút.');
 
             let verdict = res.verdict || 'review', reason = res.reason || '';
             const ai = res.ai || null;
@@ -5424,7 +5426,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 pending.forEach(t => { upd[`tickets/${t.id}/confirmEmailSentAt`] = now; });
                 await db.ref().update(upd);
                 return true;
-            } catch (e) { console.error('orderConfirmed email:', e); showToast('Chưa gửi được email xác nhận: ' + e.message, 'warning'); return false; }
+            } catch (e) { console.error('orderConfirmed email:', e); showToast('Chưa gửi được email xác nhận, chúng tôi sẽ gửi lại sớm.', 'warning'); return false; }
         }
 
         // ─── CREATE TICKET CARD ──────────────────────────────────
