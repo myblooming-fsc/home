@@ -5328,7 +5328,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 try {
                     setSt('info', 'Đang xử lý ảnh…');
                     const dataUrl = await compressProofImage(file);
-                    setSt('info', 'AI đang đọc biên lai, vui lòng đợi vài giây…');
+                    setSt('info', 'Đang xác thực giao dịch cho bạn, vui lòng đợi vài giây…');
                     const r = await submitProof(ctx, dataUrl);
                     if (r.verdict === 'approved') {
                         send.style.display = 'none'; root.querySelector('.pf-drop').style.display = 'none'; prev.style.display = 'none';
