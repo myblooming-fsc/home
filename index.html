@@ -5604,8 +5604,9 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 const key = await sha256Hex(token);
                 const link = location.href.split(/[?#]/)[0] + '?accept=' + encodeURIComponent(token);
                 // Gửi email trước: nếu gửi lỗi thì chưa ghi gì vào dữ liệu, vé không bị khóa.
-                const r = await otpCall({ action: 'invite', to: email, fromName: currentUser.name || '',
-                    ticketCode: old.assignedCode || '', link });
+                const r = await otpCall({ action: 'invite', to: email, toPhone: phone, fromName: currentUser.name || '',
+                    fromEmail: currentUser.email || '', ticketCode: old.assignedCode || '', link,
+                    eventDate: eventInfo.dateTime || '', eventLocation: eventInfo.location || '' });
                 if (!r.ok) throw new Error(r.message === 'Email không hợp lệ.'
                     ? 'Apps Script đang chạy bản cũ, chưa có chức năng gửi lời mời. Hãy Deploy lại bằng New version.'
                     : (r.message || 'Không gửi được email mời.'));
@@ -5979,7 +5980,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
 
         // ─── OTP QUA EMAIL (Google Apps Script) ───────────────────
         // Dán URL Web App của Apps Script (kết thúc bằng /exec) vào đây.
-        const OTP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzwwqmJRKQTaHoxiLRbTY8nOBdvPDxslx8EbTg9n15XpyRsjdDt1ZPMnpMNIJUIV3kr/exec';
+        const OTP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZI1uyaF6fx7PRLvrCVweioicmB6JW2xZabGXmS8af8Jc21LDGK9gNn9nAQICuBIFI/exec';
         let otpCtx = null;
         const otpDigits = () => Array.from(document.querySelectorAll('#otpDigits .otp-digit'));
         const otpMask = e => e.replace(/^(.{1,2}).*(@.*)$/, '$1***$2');
