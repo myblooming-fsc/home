@@ -2227,6 +2227,43 @@
             color: rgba(255, 255, 255, 0.9);
         }
 
+
+        /* ─── PROOF UPLOAD ─── */
+        .pf-box{margin-top:14px;padding:16px;border-radius:16px;background:rgba(255,194,61,.05);border:1px dashed rgba(255,194,61,.35);}
+        .pf-box h5{font-weight:700;color:#fff;font-size:.95rem;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+        .pf-box h5 i{color:var(--gold);}
+        .pf-box .pf-sub{font-size:.8rem;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:12px;}
+        .pf-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 12px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.2);cursor:pointer;color:rgba(255,255,255,.65);font-size:.85rem;text-align:center;transition:.2s;}
+        .pf-drop:hover{border-color:var(--gold);color:#fff;}
+        .pf-drop i{font-size:1.5rem;color:var(--gold);}
+        .pf-drop input{display:none;}
+        .pf-preview{display:none;align-items:center;gap:12px;margin-top:10px;}
+        .pf-preview img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.15);}
+        .pf-preview .pf-name{flex:1;font-size:.78rem;color:rgba(255,255,255,.6);word-break:break-all;}
+        .pf-send{margin-top:12px;}
+        .pf-status{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.84rem;line-height:1.55;}
+        .pf-status.show{display:flex;gap:10px;align-items:flex-start;}
+        .pf-status.info{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25);color:#bfdbfe;}
+        .pf-status.warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fde68a;}
+        .pf-status.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#fecaca;}
+        .pf-status.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#a7f3d0;}
+        .pf-status i{margin-top:3px;}
+        .pf-skip{margin-top:10px;font-size:.75rem;color:rgba(255,255,255,.4);text-align:center;}
+        .pf-order{background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:18px;padding:18px;margin-bottom:16px;}
+        .pf-order-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;}
+        .pf-order-head .t{font-size:.8rem;color:rgba(255,255,255,.55);}
+        .pf-order-head .amt{margin-left:auto;font-weight:800;color:var(--gold);font-size:1.1rem;}
+        .pf-pill{font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:999px;}
+        .pf-pill.none{background:rgba(251,191,36,.12);color:#fbbf24;}
+        .pf-pill.review{background:rgba(96,165,250,.14);color:#93c5fd;}
+        .pf-pill.rejected{background:rgba(248,113,113,.14);color:#fca5a5;}
+        .pf-order-grid{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;}
+        .pf-order-grid img.pf-qr{width:100%;border-radius:12px;background:#fff;}
+        .pf-bank p{font-size:.82rem;color:rgba(255,255,255,.6);margin:0 0 4px;}
+        .pf-bank p b{color:#fff;}
+        .pf-tickets{margin-top:10px;font-size:.75rem;color:rgba(255,255,255,.45);}
+        @media(max-width:560px){.pf-order-grid{grid-template-columns:1fr;}.pf-order-grid img.pf-qr{max-width:240px;margin:0 auto;display:block;}}
+
         .order-group {
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--glass-border);
@@ -3281,7 +3318,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                             <!-- Payment screen -->
                             <div id="bookingPaymentScreen">
                                 <div class="success-icon"><i class="fas fa-check-circle"></i></div>
-                                <div class="success-title">Đặt vé thành công!</div>
+                                <div class="success-title">Đã giữ chỗ cho bạn!</div>
                                 <div class="success-sub" id="paymentScreenSub">Vui lòng hoàn tất thanh toán để xác nhận vé.</div>
                                 <div class="bank-box" style="margin-bottom:14px;">
                                     <h4><i class="fas fa-university"></i> Chuyển khoản qua VietQR</h4>
@@ -3303,15 +3340,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                                         </div>
                                         <button type="button" class="copy-btn" id="psCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
                                     </div>
-                                    <div class="payment-note" id="psPaymentNote">
-                                        <i class="fas fa-info-circle"></i>
-                                        <div>
-                                            <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
-                                            <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
-                                                Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
-                                            </span>
-                                        </div>
-                                    </div>
+                                    <div id="psProofBox"></div>
                                 </div>
                                 <div class="total-box" style="margin-bottom:16px;">
                                     <span class="label">Tổng cần thanh toán</span>
@@ -3343,46 +3372,9 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
 
                         <div id="pendingPaymentSection">
                             <div class="section-header">
-                                <h3><i class="fas fa-clock"></i> Thanh toán các đơn chưa xác thực</h3>
-                                <div class="section-actions">
-                                    <button class="btn-sm" id="selectAllPendingBtn"><i class="fas fa-check-double"></i> Chọn tất cả</button>
-                                </div>
+                                <h3><i class="fas fa-clock"></i> Đơn chưa xác thực thanh toán</h3>
                             </div>
-                            <div id="pendingOrdersContainer">
-                                <div class="no-pending-orders"><i class="fas fa-check-circle" style="color:#34d399;opacity:0.3;"></i>Không có đơn hàng nào chờ thanh toán.</div>
-                            </div>
-                            <div class="pending-note" id="pendingNote">
-                                <i class="fas fa-info-circle"></i>
-                                <div>
-                                    <strong>BTC sẽ liên hệ với bạn trong chậm nhất 02 ngày làm việc để xác thực giao dịch.</strong>
-                                    <span style="display:block;margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
-                                        Nếu sau thời gian trên BTC chưa liên hệ, vui lòng liên hệ: <strong style="color:#fbbf24;">0856999085</strong> - Zalo để được hỗ trợ.
-                                    </span>
-                                </div>
-                            </div>
-                            <div id="pendingPaymentResult">
-                                <div class="qr-display">
-                                    <div class="qr-box">
-                                        <img id="pendingResultQrImg" src="" alt="VietQR" />
-                                        <div style="margin-top:6px;font-size:0.6rem;color:rgba(255,255,255,0.2);">Quét QR để thanh toán</div>
-                                    </div>
-                                    <div class="info-box">
-                                        <div class="label">Nội dung chuyển khoản</div>
-                                        <div class="value" id="pendingResultTransferContent">---</div>
-                                        <div class="label">Tổng tiền</div>
-                                        <div class="total-amount" id="pendingResultTotalAmount">0đ</div>
-                                        <div class="label" style="margin-top:6px;">Các đơn đã chọn</div>
-                                        <div class="order-summary-list" id="pendingResultOrderList"></div>
-                                        <div class="qr-actions">
-                                            <button class="copy-btn" id="pendingResultCopyBtn"><i class="fas fa-copy"></i> Sao chép</button>
-                                            <button id="pendingResultDownloadBtn"><i class="fas fa-download"></i> Tải QR</button>
-                                        </div>
-                                        <div style="margin-top:8px;font-size:0.65rem;color:rgba(255,255,255,0.2);">
-                                            <i class="fas fa-info-circle"></i> BTC sẽ xác thực sau khi nhận được chuyển khoản.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <div id="pendingOrdersContainer"></div>
                         </div>
 
                         <div id="myTicketsNotes" style="display:none;">
@@ -4369,7 +4361,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             const prefix = bankInfo.transferContentPrefix || 'BLOOMING';
             const cleanPhone = phone ? phone.replace(/\D/g, '') : 'USER';
             const suffix = getTransferSuffix(createdAt);
-            return `${prefix}${cleanPhone}x${quantity}-${suffix}`;
+            return `${prefix}${cleanPhone}x${quantity}${suffix}`;
         }
 
         // ─── VIETQR ──────────────────────────────────────────────
@@ -4998,7 +4990,8 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                     name,
                     phone,
                     email,
-                    createdAt: now
+                    createdAt: now,
+                    orderKey: now
                 };
 
                 // ═══ GỬI DỮ LIỆU ĐẾN WEBHOOK ═══
@@ -5036,15 +5029,9 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
 
                 showPaymentScreen(lastBookingData);
 
-                let msgText = `Đặt thành công ${qty} vé!`;
+                let msgText = `Đã giữ chỗ ${qty} vé!`;
                 if (appliedCoupon) msgText += ` Đã áp dụng coupon ${appliedCoupon.code}.`;
-                if (codeAssignments.length > 0) {
-                    const codes = codeAssignments.slice(0, qty).map(c => c.code).join(', ');
-                    msgText += ` Đã gán mã vé: ${codes}.`;
-                } else {
-                    msgText += ' Admin sẽ gán mã vé sau khi xác nhận thanh toán.';
-                }
-                msgText += ' Vui lòng chuyển khoản theo hướng dẫn.';
+                msgText += ' Chuyển khoản rồi tải ảnh biên lai lên để xác nhận vé.';
                 showToast(msgText, 'success');
                 loadMyTickets();
 
@@ -5085,7 +5072,11 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             $('psTransferContent').textContent = transferContent;
             $('psTotalAmount').textContent = totalAmount.toLocaleString('vi-VN') + 'đ';
             $('paymentScreenSub').textContent =
-                `Bạn đã đặt ${qty} vé. Vui lòng chuyển khoản số tiền ${totalAmount.toLocaleString('vi-VN')}đ để xác nhận vé.`;
+                `Bạn đã giữ chỗ ${qty} vé. Chuyển khoản ${totalAmount.toLocaleString('vi-VN')}đ, sau đó tải ảnh biên lai lên bên dưới để hệ thống xác nhận và gửi vé qua email.`;
+            mountProofBox($('psProofBox'), {
+                orderKey: data.orderKey || data.createdAt, ticketIds: data.ticketIds, amount: totalAmount,
+                content: transferContent, suffix: data.transferSuffix, createdAt: data.createdAt, name: data.name, email: data.email
+            }, { status: null, skippable: true });
 
             const copyBtn = $('psCopyBtn');
             copyBtn.onclick = function() {
@@ -5203,298 +5194,237 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             } catch (e) { return createdAt; }
         }
 
+        function pfEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        const proofCtxs = {};
+
         function updatePendingOrdersUI() {
             const container = $('pendingOrdersContainer');
             const section = $('pendingPaymentSection');
-            const resultDiv = $('pendingPaymentResult');
-            const selectAllBtn = $('selectAllPendingBtn');
-
-            selectedOrderKeys = new Set();
-            allOrdersData = [];
-            resultDiv.classList.remove('show');
-
             const pendingTickets = userTickets.filter(t => !t.paid);
-
-            if (pendingTickets.length === 0 || !bankInfo.accountNumber) {
-                section.style.display = 'none';
-                return;
-            }
+            if (pendingTickets.length === 0 || !bankInfo.accountNumber) { section.style.display = 'none'; container.innerHTML = ''; return; }
 
             const groups = {};
-            for (const t of pendingTickets) {
-                const key = getOrderKey(t.createdAt);
-                if (!groups[key]) groups[key] = [];
-                groups[key].push(t);
-            }
-
-            const orders = [];
-            for (const [key, tickets] of Object.entries(groups)) {
+            for (const t of pendingTickets) (groups[getOrderKey(t.createdAt)] = groups[getOrderKey(t.createdAt)] || []).push(t);
+            const orders = Object.entries(groups).map(([key, tickets]) => {
                 const first = tickets[0];
-                const allTicketsInOrder = userTickets.filter(t => getOrderKey(t.createdAt) === key);
-                const paidInOrder = allTicketsInOrder.filter(t => t.paid);
-                const unpaidInOrder = tickets;
+                const amount = tickets.reduce((sum, t) => sum + (t.finalPrice != null ? t.finalPrice : ticketPrice), 0);
+                return { key, tickets, createdAt: first.createdAt, amount,
+                    content: first.transferContent || getTransferContent(first.phone, tickets.length, first.createdAt),
+                    suffix: first.transferSuffix || getTransferSuffix(first.createdAt),
+                    status: first.proofStatus || null, reason: first.proofReason || '' };
+            }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-                orders.push({
-                    key: key,
-                    createdAt: first.createdAt,
-                    allTickets: allTicketsInOrder,
-                    paidTickets: paidInOrder,
-                    unpaidTickets: unpaidInOrder,
-                    totalUnpaid: unpaidInOrder.length,
-                    totalAmount: unpaidInOrder.reduce((sum, t) => {
-                        const price = t.finalPrice !== undefined && t.finalPrice !== null ? t.finalPrice :
-                            ticketPrice;
-                        return sum + price;
-                    }, 0)
-                });
-            }
-
-            orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-            if (orders.length === 0) {
-                section.style.display = 'none';
-                return;
-            }
-
-            allOrdersData = orders;
             section.style.display = 'block';
-
-            let html = '';
-            for (const order of orders) {
-                const checked = selectedOrderKeys.has(order.key) ? 'checked' : '';
-                const timeStr = formatOrderTime(order.createdAt);
-                const totalUnpaid = order.totalUnpaid;
-                const totalAmount = order.totalAmount;
-
-                let detailsHtml = '';
-                for (const t of order.allTickets) {
-                    const statusClass = t.paid ? 'paid' : 'unpaid';
-                    const statusLabel = t.paid ? 'Đã TT' : 'Chờ TT';
-                    const price = t.finalPrice !== undefined && t.finalPrice !== null ? t.finalPrice : ticketPrice;
-                    detailsHtml += `
-                            <div class="ticket-row">
-                                <span class="ticket-name">${t.name || 'Không tên'}</span>
-                                <span class="ticket-phone">${t.phone || ''}</span>
-                                <span class="ticket-price">${price.toLocaleString('vi-VN')}đ</span>
-                                <span class="ticket-status ${statusClass}">${statusLabel}</span>
+            container.innerHTML = '';
+            orders.forEach((o, idx) => {
+                const qrUrl = generateVietQR(o.amount, o.content);
+                const pill = o.status === 'review' ? '<span class="pf-pill review">Đang chờ admin duyệt</span>'
+                    : o.status === 'rejected' ? '<span class="pf-pill rejected">Biên lai chưa hợp lệ</span>'
+                    : '<span class="pf-pill none">Chưa thanh toán</span>';
+                const rows = o.tickets.map(t => `${pfEsc(t.name || 'Không tên')} · ${(t.finalPrice != null ? t.finalPrice : ticketPrice).toLocaleString('vi-VN')}đ${t.assignedCode ? ' · ' + pfEsc(t.assignedCode) : ''}`).join('<br>');
+                const el = document.createElement('div');
+                el.className = 'pf-order';
+                el.innerHTML = `
+                    <div class="pf-order-head">
+                        <span class="t"><i class="fas fa-clock"></i> ${formatOrderTime(o.createdAt)}</span>
+                        <span class="t"><i class="fas fa-ticket-alt"></i> ${o.tickets.length} vé</span>
+                        ${pill}
+                        <span class="amt">${o.amount.toLocaleString('vi-VN')}đ</span>
+                    </div>
+                    <div class="pf-order-grid">
+                        <div>${qrUrl ? `<img class="pf-qr" src="${qrUrl}" alt="VietQR" loading="lazy">` : ''}</div>
+                        <div class="pf-bank">
+                            <p>Tên TK: <b>${pfEsc(bankInfo.accountName)}</b></p>
+                            <p>Số TK: <b>${pfEsc(bankInfo.accountNumber)}</b></p>
+                            <p>Ngân hàng: <b>${pfEsc(bankInfo.bankName)}</b></p>
+                            <div class="transfer-content-wrapper" style="margin-top:8px;">
+                                <div style="flex:1;min-width:100px;"><div class="label">Nội dung chuyển khoản</div><div class="content">${pfEsc(o.content)}</div></div>
+                                <button type="button" class="copy-btn"><i class="fas fa-copy"></i> Sao chép</button>
                             </div>
-                        `;
-                }
-
-                html += `
-                        <div class="order-group" data-key="${order.key}">
-                            <div class="order-header">
-                                <input type="checkbox" class="order-checkbox" data-key="${order.key}" ${checked} />
-                                <span class="order-time"><i class="fas fa-clock"></i> ${timeStr}</span>
-                                <div class="order-summary">
-                                    <span><i class="fas fa-ticket-alt" style="opacity:0.3;"></i> <span class="count-badge">${totalUnpaid} vé chờ</span></span>
-                                    <span class="total-amount">${totalAmount.toLocaleString('vi-VN')}đ</span>
-                                    <span style="font-size:0.6rem;color:rgba(255,255,255,0.2);">
-                                        (${order.paidTickets.length} vé đã TT)
-                                    </span>
-                                </div>
-                                <button class="toggle-details" data-key="${order.key}" style="margin-left:auto;">
-                                    <i class="fas fa-chevron-down"></i> Chi tiết
-                                </button>
-                            </div>
-                            <div class="order-details" id="details-${order.key}">
-                                ${detailsHtml}
-                            </div>
+                            <div class="pf-tickets">${rows}</div>
                         </div>
-                    `;
-            }
+                    </div>
+                    <div class="pf-mount"></div>`;
+                el.querySelector('.copy-btn').onclick = function () {
+                    navigator.clipboard.writeText(o.content).then(() => showToast('Đã sao chép nội dung chuyển khoản!', 'success'))
+                        .catch(() => showToast('Không sao chép được, hãy chép thủ công.', 'warning'));
+                };
+                container.appendChild(el);
+                mountProofBox(el.querySelector('.pf-mount'), {
+                    orderKey: o.key, ticketIds: o.tickets.map(t => t.id), amount: o.amount, content: o.content, suffix: o.suffix,
+                    createdAt: o.createdAt, name: o.tickets[0].name, email: o.tickets[0].email
+                }, { status: o.status, reason: o.reason, skippable: false });
+            });
+        }
 
-            container.innerHTML = html;
+        // ─── UPLOAD ẢNH CHUYỂN KHOẢN + AI XÁC MINH ───────────────
+        function compressProofImage(file) {
+            return new Promise((resolve, reject) => {
+                if (!/^image\//.test(file.type)) return reject(new Error('Vui lòng chọn file ảnh (JPG, PNG, WEBP).'));
+                if (file.size > 20 * 1024 * 1024) return reject(new Error('Ảnh quá lớn (tối đa 20MB).'));
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
+                    const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(url);
+                    let q = 0.85, d = c.toDataURL('image/jpeg', q);
+                    while (d.length > 1100000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+                    resolve(d);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này. Hãy thử ảnh chụp màn hình khác.')); };
+                img.src = url;
+            });
+        }
 
-            document.querySelectorAll('.order-group').forEach(group => {
-                group.addEventListener('click', function(e) {
-                    if (e.target.closest('.toggle-details')) return;
-                    const cb = this.querySelector('.order-checkbox');
-                    if (cb) {
-                        cb.checked = !cb.checked;
-                        const key = cb.dataset.key;
-                        if (cb.checked) selectedOrderKeys.add(key);
-                        else selectedOrderKeys.delete(key);
-                        updatePendingUIState();
-                        autoGeneratePendingQR();
+        function makeProofThumb(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const sc = Math.min(1, 160 / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL('image/jpeg', 0.6));
+                };
+                img.onerror = () => resolve('');
+                img.src = dataUrl;
+            });
+        }
+
+        function mountProofBox(host, ctx, opt) {
+            const id = 'pf' + Math.random().toString(36).slice(2, 9);
+            proofCtxs[id] = ctx;
+            const intro = opt.status === 'review'
+                ? 'Ảnh biên lai của bạn đã được gửi và đang chờ admin xác nhận. Bạn có thể gửi lại ảnh rõ hơn nếu cần.'
+                : 'Tải ảnh chụp màn hình giao dịch thành công. Hệ thống sẽ tự đối chiếu số tiền, người nhận và nội dung chuyển khoản, rồi xác nhận vé và gửi email cho bạn.';
+            host.innerHTML = `
+                <div class="pf-box" id="${id}">
+                    <h5><i class="fas fa-receipt"></i> Tải ảnh chuyển khoản</h5>
+                    <div class="pf-sub">${intro}</div>
+                    <label class="pf-drop"><i class="fas fa-cloud-upload-alt"></i><span>Chạm để chọn ảnh biên lai</span>
+                        <input type="file" accept="image/*"></label>
+                    <div class="pf-preview"><img alt=""><div class="pf-name"></div></div>
+                    <button type="button" class="btn-gold pf-send" style="display:none;"><i class="fas fa-paper-plane mr-2"></i> Gửi &amp; kiểm tra</button>
+                    <div class="pf-status"><i class="fas fa-info-circle"></i><div></div></div>
+                    ${opt.skippable ? '<div class="pf-skip">Chưa chuyển khoản? Bạn có thể tải ảnh sau tại mục “Vé của tôi”.</div>' : ''}
+                </div>`;
+            const root = host.querySelector('.pf-box');
+            const input = root.querySelector('input'), prev = root.querySelector('.pf-preview'), send = root.querySelector('.pf-send');
+            const st = root.querySelector('.pf-status');
+            const setSt = (type, html) => { st.className = 'pf-status show ' + type; st.querySelector('div').innerHTML = html;
+                st.querySelector('i').className = 'fas ' + ({ info: 'fa-spinner fa-spin', warn: 'fa-hourglass-half', err: 'fa-times-circle', ok: 'fa-check-circle' }[type]); };
+            if (opt.status === 'rejected' && opt.reason) setSt('err', pfEsc(opt.reason) + ' Vui lòng tải lại ảnh đúng.');
+            let file = null;
+            input.onchange = () => {
+                file = input.files[0]; if (!file) return;
+                prev.style.display = 'flex'; prev.querySelector('img').src = URL.createObjectURL(file); prev.querySelector('.pf-name').textContent = file.name;
+                send.style.display = 'block'; st.className = 'pf-status';
+            };
+            send.onclick = async () => {
+                if (!file) return;
+                send.disabled = true; input.disabled = true;
+                try {
+                    setSt('info', 'Đang xử lý ảnh…');
+                    const dataUrl = await compressProofImage(file);
+                    setSt('info', 'AI đang đọc biên lai, vui lòng đợi vài giây…');
+                    const r = await submitProof(ctx, dataUrl);
+                    if (r.verdict === 'approved') {
+                        send.style.display = 'none'; root.querySelector('.pf-drop').style.display = 'none'; prev.style.display = 'none';
+                        setSt('ok', '<b>Thanh toán đã được xác nhận!</b> Vé của bạn đã được kích hoạt' + (r.emailOk ? ' và email xác nhận đã gửi tới <b>' + pfEsc(ctx.email) + '</b>.' : '. Email xác nhận chưa gửi được, hãy kiểm tra lại sau.') );
+                    } else if (r.verdict === 'review') {
+                        setSt('warn', '<b>Đã nhận ảnh, đang chờ admin duyệt.</b> ' + pfEsc(r.reason || '') + ' Vé sẽ được kích hoạt và email gửi ngay khi admin xác nhận.');
+                        send.style.display = 'none'; send.disabled = false; input.disabled = false;
+                    } else {
+                        setSt('err', '<b>Biên lai chưa hợp lệ.</b> ' + pfEsc(r.reason || '') + ' Hãy chọn ảnh khác và gửi lại.');
+                        send.disabled = false; input.disabled = false;
                     }
-                });
-            });
+                } catch (e) {
+                    setSt('err', pfEsc(e.message || 'Có lỗi xảy ra, vui lòng thử lại.'));
+                    send.disabled = false; input.disabled = false;
+                }
+            };
+        }
 
-            document.querySelectorAll('.order-checkbox').forEach(cb => {
-                cb.addEventListener('change', function(e) {
-                    e.stopPropagation();
-                    const key = this.dataset.key;
-                    if (this.checked) selectedOrderKeys.add(key);
-                    else selectedOrderKeys.delete(key);
-                    updatePendingUIState();
-                    autoGeneratePendingQR();
-                });
-            });
+        async function submitProof(ctx, dataUrl) {
+            if (!currentUser) throw new Error('Vui lòng đăng nhập lại.');
+            const fresh = [];
+            for (const id of ctx.ticketIds) { const sn = await db.ref('tickets/' + id).once('value'); const t = sn.val(); if (t) fresh.push({ id, ...t }); }
+            if (!fresh.length) throw new Error('Không tìm thấy vé của đơn này.');
+            if (fresh.every(t => t.paid)) throw new Error('Đơn này đã được xác nhận thanh toán rồi.');
 
-            document.querySelectorAll('.toggle-details').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const key = this.dataset.key;
-                    const details = document.getElementById('details-' + key);
-                    if (details) {
-                        details.classList.toggle('open');
-                        const icon = this.querySelector('i');
-                        icon.className = details.classList.contains('open') ? 'fas fa-chevron-up' :
-                            'fas fa-chevron-down';
+            const res = await otpCall({ action: 'verifyProof', email: ctx.email || currentUser.email, imageBase64: dataUrl.split(',')[1], mimeType: 'image/jpeg',
+                expectedAmount: ctx.amount, expectedContent: ctx.content, expectedSuffix: ctx.suffix, orderCreatedAt: ctx.createdAt,
+                account: { number: bankInfo.accountNumber, name: bankInfo.accountName, bankName: bankInfo.bankName } });
+            if (!res || !res.ok) throw new Error((res && res.message) || 'Không kiểm tra được ảnh, vui lòng thử lại.');
+
+            let verdict = res.verdict || 'review', reason = res.reason || '';
+            const ai = res.ai || null;
+            const txKey = ai && ai.transactionId ? String(ai.transactionId).replace(/[.#$\/\[\]\s]/g, '_').slice(0, 80) : '';
+            if (verdict === 'approved' && txKey) {
+                const used = (await db.ref('usedTransactions/' + txKey).once('value')).val();
+                if (used && used.orderKey !== ctx.orderKey) { verdict = 'review'; reason = 'Mã giao dịch này đã được dùng cho một đơn khác. Admin sẽ kiểm tra thủ công.'; }
+            }
+
+            const now = new Date().toISOString();
+            const proofRef = db.ref('paymentProofs').push();
+            const proof = {
+                uid: currentUser.uid, email: ctx.email || currentUser.email || '', name: ctx.name || '', orderKey: ctx.orderKey, ticketIds: ctx.ticketIds,
+                expectedAmount: ctx.amount, expectedContent: ctx.content, thumb: await makeProofThumb(dataUrl),
+                status: verdict === 'approved' ? 'approved' : verdict, aiVerdict: res.verdict || 'review', aiReason: reason,
+                ai: ai, aiError: res.error || null, createdAt: now
+            };
+            if (verdict === 'approved') { proof.reviewedBy = 'AI'; proof.reviewedAt = now; }
+            const upd = {};
+            upd['paymentProofs/' + proofRef.key] = proof;
+            upd['paymentProofImages/' + proofRef.key] = dataUrl;
+            for (const t of fresh) {
+                upd[`tickets/${t.id}/proofId`] = proofRef.key;
+                upd[`tickets/${t.id}/proofStatus`] = verdict === 'approved' ? 'approved' : verdict;
+                upd[`tickets/${t.id}/proofReason`] = verdict === 'approved' ? null : reason;
+                upd[`tickets/${t.id}/proofAt`] = now;
+                const log = Array.isArray(t.activityLog) ? t.activityLog.slice() : [];
+                log.push({ type: 'proof_uploaded', timestamp: now, description: 'Khách tải ảnh chuyển khoản · AI: ' + (verdict === 'approved' ? 'khớp' : verdict === 'review' ? 'chờ admin duyệt' : 'không hợp lệ') + (reason ? ' (' + reason + ')' : '') });
+                if (verdict === 'approved') {
+                    if (!t.paid) {
+                        upd[`tickets/${t.id}/paid`] = true;
+                        upd[`tickets/${t.id}/paidAt`] = now;
+                        upd[`tickets/${t.id}/paymentMethod`] = 'bank_transfer';
+                        upd[`tickets/${t.id}/paymentVerifiedBy`] = 'AI';
+                        log.push({ type: 'payment_confirmed', timestamp: now, description: 'Thanh toán được AI xác nhận từ ảnh chuyển khoản.' });
                     }
-                });
-            });
-
-            selectAllBtn.onclick = function(e) {
-                e.stopPropagation();
-                const allKeys = allOrdersData.map(o => o.key);
-                const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
-                if (allSelected) selectedOrderKeys.clear();
-                else { for (const k of allKeys) selectedOrderKeys.add(k); }
-                document.querySelectorAll('.order-checkbox').forEach(cb => {
-                    cb.checked = selectedOrderKeys.has(cb.dataset.key);
-                });
-                updatePendingUIState();
-                autoGeneratePendingQR();
-            };
-
-            const pendingNote = $('pendingNote');
-            if (pendingTickets.length > 0) pendingNote.style.display = 'flex';
-            else pendingNote.style.display = 'none';
-
-            updatePendingUIState();
-        }
-
-        function updatePendingUIState() {
-            const selectAllBtn = $('selectAllPendingBtn');
-            const allKeys = allOrdersData.map(o => o.key);
-            const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
-            if (allSelected) {
-                selectAllBtn.innerHTML = '<i class="fas fa-check-double"></i> Bỏ chọn tất cả';
-                selectAllBtn.classList.add('active');
-            } else {
-                selectAllBtn.innerHTML = '<i class="fas fa-check-double"></i> Chọn tất cả';
-                selectAllBtn.classList.remove('active');
-            }
-            if (selectedOrderKeys.size === 0) $('pendingPaymentResult').classList.remove('show');
-        }
-
-        function autoGeneratePendingQR() {
-            if (selectedOrderKeys.size === 0) {
-                $('pendingPaymentResult').classList.remove('show');
-                return;
-            }
-            generatePendingQR();
-        }
-
-        function generatePendingQR() {
-            const resultDiv = $('pendingPaymentResult');
-            if (selectedOrderKeys.size === 0) { resultDiv.classList.remove('show'); return; }
-
-            const selectedOrders = allOrdersData.filter(o => selectedOrderKeys.has(o.key));
-            if (selectedOrders.length === 0) { resultDiv.classList.remove('show'); return; }
-
-            let totalAmount = 0;
-            let totalUnpaid = 0;
-            let orderInfos = [];
-
-            for (const order of selectedOrders) {
-                totalAmount += order.totalAmount;
-                totalUnpaid += order.totalUnpaid;
-                orderInfos.push({
-                    time: formatOrderTime(order.createdAt),
-                    count: order.totalUnpaid,
-                    amount: order.totalAmount,
-                    createdAt: order.createdAt
-                });
-            }
-
-            const prefix = bankInfo.transferContentPrefix || 'BLOOMING';
-            const phone = currentUser?.phone?.replace(/\D/g, '') || 'USER';
-
-            let transferContent;
-            const allKeys = allOrdersData.map(o => o.key);
-            const allSelected = allKeys.length > 0 && allKeys.every(k => selectedOrderKeys.has(k));
-
-            if (allSelected && selectedOrders.length > 1) {
-                const combinedSuffix = getTransferSuffix(new Date().toISOString());
-                transferContent = `${prefix}${phone}x${totalUnpaid}-${combinedSuffix}`;
-            } else if (selectedOrders.length === 1) {
-                const order = selectedOrders[0];
-                const suffix = getTransferSuffix(order.createdAt);
-                transferContent = `${prefix}${phone}x${order.totalUnpaid}-${suffix}`;
-            } else {
-                const combinedSuffix = getTransferSuffix(new Date().toISOString());
-                transferContent = `${prefix}${phone}x${totalUnpaid}-${combinedSuffix}`;
-            }
-
-            const qrUrl = generateVietQR(totalAmount, transferContent);
-            const qrImg = $('pendingResultQrImg');
-
-            if (qrUrl) {
-                qrImg.src = qrUrl;
-                qrImg.style.display = 'block';
-            } else {
-                qrImg.src = '';
-                showToast('Không thể tạo mã QR. Kiểm tra thông tin ngân hàng.', 'error');
-                return;
-            }
-
-            $('pendingResultTransferContent').textContent = transferContent;
-            $('pendingResultTotalAmount').textContent = totalAmount.toLocaleString('vi-VN') + 'đ';
-
-            const listHtml = orderInfos.map(o =>
-                `<span class="item">${o.time} · ${o.count} vé · ${o.amount.toLocaleString('vi-VN')}đ</span>`
-            ).join(' ');
-            $('pendingResultOrderList').innerHTML = listHtml + (allSelected && selectedOrders.length > 1 ?
-                ' <span class="item" style="color:var(--gold);font-weight:600;">(Tất cả)</span>' : '');
-
-            resultDiv.classList.add('show');
-
-            const copyBtn = $('pendingResultCopyBtn');
-            copyBtn.onclick = function() {
-                const content = $('pendingResultTransferContent').textContent;
-                if (!content || content === '---') {
-                    showToast('Chưa có nội dung để sao chép.', 'warning');
-                    return;
                 }
-                navigator.clipboard.writeText(content).then(() => {
-                    this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
-                    this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
-                    setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
-                        this.classList.remove('copied'); }, 2500);
-                }).catch(() => {
-                    const textArea = document.createElement('textarea');
-                    textArea.value = content;
-                    document.body.appendChild(textArea);
-                    textArea.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(textArea);
-                    this.innerHTML = '<i class="fas fa-check"></i> Đã sao chép';
-                    this.classList.add('copied');
-                    showToast('Đã sao chép nội dung chuyển khoản!', 'success');
-                    setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
-                        this.classList.remove('copied'); }, 2500);
-                });
-            };
+                upd[`tickets/${t.id}/activityLog`] = log;
+            }
+            if (verdict === 'approved' && txKey) upd['usedTransactions/' + txKey] = { orderKey: ctx.orderKey, proofId: proofRef.key, at: now };
+            await db.ref().update(upd);
 
-            const downloadBtn = $('pendingResultDownloadBtn');
-            downloadBtn.onclick = function() {
-                const img = $('pendingResultQrImg');
-                if (!img.src || img.src === '') {
-                    showToast('Chưa có mã QR để tải.', 'warning');
-                    return;
-                }
-                const link = document.createElement('a');
-                link.href = img.src;
-                link.download = `VietQR_BLOOMING_${new Date().toISOString().slice(0,10)}.png`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                showToast('Đang tải mã QR...', 'success');
-            };
+            let emailOk = false;
+            if (verdict === 'approved') emailOk = await sendOrderConfirmedEmail(ctx.ticketIds);
+            loadMyTickets();
+            return { verdict, reason, emailOk };
+        }
+
+        // Gửi email xác nhận đặt vé (dùng chung khi AI hoặc admin xác nhận)
+        async function sendOrderConfirmedEmail(ticketIds) {
+            try {
+                const tickets = [];
+                for (const id of ticketIds) { const sn = await db.ref('tickets/' + id).once('value'); const t = sn.val(); if (t) tickets.push({ id, ...t }); }
+                const pending = tickets.filter(t => !t.confirmEmailSentAt);
+                if (!pending.length) return true;
+                const slim = pending.map(t => ({ id: t.id, name: t.name, phone: t.phone, email: t.email, assignedCode: t.assignedCode || '', originalPrice: t.originalPrice,
+                    finalPrice: t.finalPrice, couponCode: t.couponCode || '', createdAt: t.createdAt, paidAt: t.paidAt || '', paymentMethod: t.paymentMethod,
+                    transferContent: t.transferContent || '', transferSuffix: t.transferSuffix || '' }));
+                const r = await otpCall({ action: 'orderConfirmed', ticketIds: pending.map(t => t.id), tickets: slim,
+                    event: { dateTime: eventInfo.dateTime || '', location: eventInfo.location || '', notes: eventInfo.notes || '' },
+                    bank: { accountName: bankInfo.accountName, bankName: bankInfo.bankName } });
+                if (!r || !r.ok) throw new Error((r && r.message) || 'Gửi email thất bại');
+                const now = new Date().toISOString(), upd = {};
+                pending.forEach(t => { upd[`tickets/${t.id}/confirmEmailSentAt`] = now; });
+                await db.ref().update(upd);
+                return true;
+            } catch (e) { console.error('orderConfirmed email:', e); showToast('Chưa gửi được email xác nhận: ' + e.message, 'warning'); return false; }
         }
 
         // ─── CREATE TICKET CARD ──────────────────────────────────
