@@ -5591,17 +5591,24 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             if (!currentUser) return fail('Vui lòng đăng nhập.');
             if (email === (currentUser.email || '').toLowerCase()) return fail('Không thể chuyển vé cho chính bạn.');
             if (!otpConfigured()) return fail('Chưa cấu hình URL Apps Script để gửi email mời.');
+            if (location.protocol !== 'https:') return fail('Trang cần chạy trên https để tạo liên kết mời hợp lệ.');
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Đang gửi lời mời...';
             msg.classList.remove('show');
-            let key = null;
             try {
                 const old = (await db.ref('tickets/' + id).once('value')).val();
                 if (!old || old.uid !== currentUser.uid) return fail('Bạn không có quyền chuyển vé này.');
                 if (old.checkedIn) return fail('Vé đã check-in, không thể chuyển nhượng.');
-                if (old.pendingTransferId) return fail('Vé này đang có lời mời chuyển nhượng chưa được xác nhận.');
+                if (old.pendingTransferId) return fail('Vé này đang có lời mời chuyển nhượng chưa được xác nhận. Hãy thu hồi lời mời cũ trước.');
                 const token = randomToken();
-                key = await sha256Hex(token);
+                const key = await sha256Hex(token);
+                const link = location.href.split(/[?#]/)[0] + '?accept=' + encodeURIComponent(token);
+                // Gửi email trước: nếu gửi lỗi thì chưa ghi gì vào dữ liệu, vé không bị khóa.
+                const r = await otpCall({ action: 'invite', to: email, fromName: currentUser.name || '',
+                    ticketCode: old.assignedCode || '', link });
+                if (!r.ok) throw new Error(r.message === 'Email không hợp lệ.'
+                    ? 'Apps Script đang chạy bản cũ, chưa có chức năng gửi lời mời. Hãy Deploy lại bằng New version.'
+                    : (r.message || 'Không gửi được email mời.'));
                 const now = new Date().toISOString();
                 await db.ref().update({
                     ['transfers/' + key]: { ticketId: id, ticketCode: old.assignedCode || '', fromUid: currentUser.uid,
@@ -5611,17 +5618,12 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                     ['tickets/' + id + '/activityLog']: [...(old.activityLog || []), { type: 'transfer_invited', timestamp: now,
                         description: `Gửi lời mời chuyển vé tới ${email}.` }]
                 });
-                const link = location.href.split(/[?#]/)[0] + '?accept=' + encodeURIComponent(token);
-                const r = await otpCall({ action: 'invite', to: email, fromName: currentUser.name || '',
-                    ticketCode: old.assignedCode || '', link });
-                if (!r.ok) throw new Error(r.message || 'Không gửi được email mời.');
                 msg.textContent = 'Đã gửi lời mời tới ' + otpMask(email) + '. Bạn có thể thu hồi trước khi người nhận xác nhận.';
                 msg.className = 'msg-box show success';
                 loadMyTickets();
                 showToast('Đã gửi lời mời nhận vé.', 'success');
                 setTimeout(() => closeTransferModal(), 1600);
             } catch (err) {
-                if (key) { try { await endTransfer(key, 'revoked', true); } catch (x) {} }
                 fail('Lỗi: ' + err.message);
             } finally {
                 btn.disabled = false;
@@ -5641,33 +5643,47 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
             return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
-        // Chuyển trạng thái pending -> revoked | declined một cách nguyên tử rồi mở khóa vé.
-        async function endTransfer(key, status, skipActorCheck) {
+        // Chuyển status pending -> newStatus một cách nguyên tử.
+        // Lưu ý: lần chạy đầu Firebase có thể đưa vào giá trị null (chưa có cache), nếu lúc đó hủy thì transaction không bao giờ hỏi server.
+        async function claimStatus(key, to) {
+            const tr = await db.ref('transfers/' + key + '/status').transaction(v => v === null ? v : (v === 'pending' ? to : undefined));
+            return tr.committed && tr.snapshot.val() === to;
+        }
+
+        const TRANSFER_ERR = {
+            missing: 'Không tìm thấy lời mời này.',
+            forbidden: 'Bạn không có quyền thực hiện thao tác này.',
+            processed: 'Lời mời đã được xử lý trước đó (đã nhận, thu hồi hoặc từ chối).'
+        };
+
+        // Trả về 'ok' | 'missing' | 'forbidden' | 'processed'
+        async function endTransfer(key, status) {
             const t = (await db.ref('transfers/' + key).once('value')).val();
-            if (!t) return false;
-            if (!skipActorCheck) {
-                if (status === 'revoked' && (!currentUser || t.fromUid !== currentUser.uid)) return false;
-                if (status === 'declined' && (!currentUser || (currentUser.email || '').toLowerCase() !== t.toEmail)) return false;
-            }
-            const tr = await db.ref('transfers/' + key + '/status').transaction(v => v === 'pending' ? status : undefined);
-            if (!tr.committed) return false;
+            if (!t) return 'missing';
+            if (status === 'revoked' && (!currentUser || t.fromUid !== currentUser.uid)) return 'forbidden';
+            if (status === 'declined' && (!currentUser || (currentUser.email || '').toLowerCase() !== t.toEmail)) return 'forbidden';
             const now = new Date().toISOString();
             const tk = (await db.ref('tickets/' + t.ticketId).once('value')).val();
-            const up = { ['transfers/' + key + '/endedAt']: now };
+            const claimed = await claimStatus(key, status);
+            // Tự sửa vé còn bị khóa do lời mời đã đóng từ trước.
+            const stale = !claimed && (t.status === 'revoked' || t.status === 'declined') && tk && tk.pendingTransferId === key;
+            if (!claimed && !stale) return 'processed';
+            const up = {};
+            if (claimed) up['transfers/' + key + '/endedAt'] = now;
             if (tk && tk.pendingTransferId === key) {
                 up['tickets/' + t.ticketId + '/pendingTransferId'] = null;
                 up['tickets/' + t.ticketId + '/activityLog'] = [...(tk.activityLog || []), { type: 'transfer_' + status, timestamp: now,
                     description: status === 'revoked' ? 'Người chuyển đã thu hồi lời mời.' : 'Người nhận đã từ chối lời mời.' }];
             }
-            await db.ref().update(up);
-            return true;
+            if (Object.keys(up).length) await db.ref().update(up);
+            return 'ok';
         }
 
         async function revokeTransfer(key) {
             if (!confirm('Thu hồi lời mời chuyển nhượng? Liên kết trong email sẽ không còn dùng được.')) return;
             try {
-                const ok = await endTransfer(key, 'revoked');
-                showToast(ok ? 'Đã thu hồi lời mời. Vé vẫn thuộc về bạn.' : 'Không thể thu hồi: lời mời đã được xử lý.', ok ? 'success' : 'warning');
+                const r = await endTransfer(key, 'revoked');
+                showToast(r === 'ok' ? 'Đã thu hồi lời mời. Vé vẫn thuộc về bạn.' : TRANSFER_ERR[r], r === 'ok' ? 'success' : 'warning');
             } catch (err) { showToast('Lỗi: ' + err.message, 'error'); }
             loadMyTickets();
         }
@@ -5712,8 +5728,7 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
                 const t = (await db.ref('transfers/' + c.key).once('value')).val();
                 if (!t || (currentUser.email || '').toLowerCase() !== t.toEmail || currentUser.phone !== t.toPhone)
                     throw new Error('Tài khoản không khớp với lời mời.');
-                const tr = await db.ref('transfers/' + c.key + '/status').transaction(v => v === 'pending' ? 'accepted' : undefined);
-                if (!tr.committed) throw new Error('Lời mời không còn khả dụng.');
+                if (!(await claimStatus(c.key, 'accepted'))) throw new Error('Lời mời không còn khả dụng.');
                 locked = true;
                 const tk = (await db.ref('tickets/' + t.ticketId).once('value')).val();
                 if (!tk || tk.pendingTransferId !== c.key || tk.uid !== t.fromUid) throw new Error('Vé không còn ở trạng thái chuyển nhượng.');
@@ -5738,9 +5753,9 @@ h1,h2,h3,h4,.topbar .brand,.sidebar-brand h2,.stats-row .stat-box .num,.total-am
         async function declineTransfer() {
             const c = acceptCtx; if (!c) return;
             try {
-                const ok = await endTransfer(c.key, 'declined');
+                const r = await endTransfer(c.key, 'declined');
                 closeAcceptModal();
-                showToast(ok ? 'Đã từ chối lời mời.' : 'Lời mời không còn khả dụng.', ok ? 'info' : 'warning');
+                showToast(r === 'ok' ? 'Đã từ chối lời mời.' : TRANSFER_ERR[r], r === 'ok' ? 'info' : 'warning');
             } catch (err) { acceptSet('Lỗi', '', err.message, false); }
         }
 
